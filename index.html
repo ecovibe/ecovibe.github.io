@@ -2,155 +2,298 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>Portal Access</title>
   <!-- Supabase JS Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: Arial, sans-serif; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; background: #f4f4f9; margin: 0; }
-    .card { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 320px; text-align: center; }
-    input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-    button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px; }
-    button:hover { background: #0056b3; }
-    .toggle-btn { background: none; color: #007bff; border: none; text-decoration: underline; cursor: pointer; margin-top: 15px; width: auto; }
-    .error-banner { background: #ffdddd; color: #d8000c; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 0.85rem; display: none; width: 320px; box-sizing: border-box; word-break: break-all; }
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #f4f4f9;
+      margin: 0;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    .card {
+      background: white;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-size: 1rem;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-size: 1rem;
+    }
+    button:hover:not(:disabled) {
+      background: #0056b3;
+    }
+    button:disabled {
+      background: #8bb9fe;
+      cursor: not-allowed;
+    }
+    .toggle-btn {
+      background: none;
+      color: #007bff;
+      border: none;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-top: 15px;
+      width: auto;
+      font-size: 0.9rem;
+    }
+    .error-banner {
+      background: #ffdddd;
+      color: #9e0008;
+      border-left: 4px solid #d8000c;
+      padding: 12px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      display: none;
+      width: 100%;
+      max-width: 340px;
+      box-sizing: border-box;
+      word-break: break-word;
+      text-align: left;
+    }
+    .info-box {
+      background: #eef6ff;
+      color: #1a4b84;
+      padding: 10px;
+      border-radius: 4px;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      display: none;
+      text-align: left;
+    }
   </style>
 </head>
 <body>
 
-<div id="debug-banner" class="error-banner"></div>
+<div id="debug-banner" class="error-banner" role="alert"></div>
 
 <div class="card">
   <h2 id="form-title">Login</h2>
-  
-  <input type="email" id="email" placeholder="Email" required />
-  <input type="password" id="password" placeholder="Password" required />
-  <input type="text" id="display-name" placeholder="Display Name" style="display: none;" />
 
-  <button id="auth-btn" type="button">Sign In</button>
-  
+  <form id="auth-form">
+    <input type="email" id="email" placeholder="Email" autocomplete="email" required />
+    <input type="password" id="password" placeholder="Password" autocomplete="current-password" required />
+    <input type="text" id="display-name" placeholder="Display Name" autocomplete="name" style="display: none;" />
+
+    <button id="auth-btn" type="submit">Sign In</button>
+  </form>
+
+  <div id="info-box" class="info-box"></div>
+
   <button class="toggle-btn" id="toggle-mode" type="button">Need an account? Sign Up</button>
 </div>
 
 <script>
-  // Global Error Logger: Shows runtime crashes on screen
-  window.onerror = function(msg, url, line) {
+  window.onerror = function (msg, url, line) {
     showError('JS Error: ' + msg + ' (Line ' + line + ')');
   };
 
+  window.addEventListener('unhandledrejection', function (event) {
+    const reason = event.reason && event.reason.message ? event.reason.message : String(event.reason);
+    showError('Unhandled Async Error: ' + reason);
+  });
+
   // --- SUPABASE CONFIGURATION ---
   const SUPABASE_URL = 'https://isharlulhlowapaijlqq.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzaGFybHVsaGxvd2FwYWlqbHFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzAzMTksImV4cCI6MjA5OTk0NjMxOX0.eyQafolkNY4N8CU5MgYfhhUUPKw9JB_b3saRczp7JIY'; // Ensure your long anon key is pasted here
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzaGFybHVsaGxvd2FwYWlqbHFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzAzMTksImV4cCI6MjA5OTk0NjMxOX0.eyQafolkNY4N8CU5MgYfhhUUPKw9JB_b3saRczp7JIY';
+  const REDIRECT_URL = 'https://ecovibe.github.io/';
 
   let supabaseClient = null;
   let isSignUp = false;
 
+  const authForm = document.getElementById('auth-form');
   const formTitle = document.getElementById('form-title');
+  const emailInput = document.getElementById('email');
+  const passwordInput = document.getElementById('password');
+  const displayNameInput = document.getElementById('display-name');
   const authBtn = document.getElementById('auth-btn');
   const toggleBtn = document.getElementById('toggle-mode');
-  const displayNameInput = document.getElementById('display-name');
+  const infoBox = document.getElementById('info-box');
 
-  // Initialize Supabase safely
   try {
-    if (window.supabase) {
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    if (window.supabase && typeof window.supabase.createClient === 'function') {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      });
     } else {
-      showError("Supabase library failed to load from CDN. Check internet connection.");
+      showError('Supabase library failed to load from CDN. Check your connection and try reloading.');
     }
   } catch (e) {
-    showError("Supabase Init Error: " + e.message);
+    showError('Supabase Init Error: ' + e.message);
   }
 
-  // Check existing session on page load
   window.addEventListener('DOMContentLoaded', async () => {
-    if (supabaseClient) {
-      try {
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session) {
-          handleRedirect();
-        }
-      } catch (err) {
-        showError('Session check failed: ' + err.message);
+    if (!supabaseClient) return;
+    try {
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) {
+        showError('Session check failed: ' + error.message);
+        return;
       }
+      if (data && data.session) {
+        handleRedirect();
+      }
+    } catch (err) {
+      showError('Session check error: ' + err.message);
     }
   });
 
-  // Toggle UI mode between Login and Sign Up
   toggleBtn.addEventListener('click', () => {
-    clearError();
+    clearMessages();
     isSignUp = !isSignUp;
+
     if (isSignUp) {
       formTitle.innerText = 'Sign Up';
       authBtn.innerText = 'Create Account';
+      passwordInput.setAttribute('autocomplete', 'new-password');
       displayNameInput.style.display = 'block';
       toggleBtn.innerText = 'Already have an account? Log In';
     } else {
       formTitle.innerText = 'Login';
       authBtn.innerText = 'Sign In';
+      passwordInput.setAttribute('autocomplete', 'current-password');
       displayNameInput.style.display = 'none';
       toggleBtn.innerText = 'Need an account? Sign Up';
     }
   });
 
-  // Action Handler
-  authBtn.addEventListener('click', async () => {
-    clearError();
+  authForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearMessages();
 
     if (!supabaseClient) {
-      showError("Cannot authenticate: Supabase is not connected.");
+      showError('Cannot authenticate: Supabase client is not initialized.');
       return;
     }
 
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
-    const displayName = displayNameInput.value.trim();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    const resolvedName = displayNameInput.value.trim() || email.split('@')[0];
 
     if (!email || !password) {
       showError('Please enter both email and password.');
       return;
     }
 
+    setLoading(true);
+
     try {
       if (isSignUp) {
-        const { data: authData, error: authError } = await supabaseClient.auth.signUp({ email, password });
+        const { data: authData, error: authError } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: REDIRECT_URL,
+            data: {
+              display_name: resolvedName
+            }
+          }
+        });
+
         if (authError) throw authError;
 
-        if (authData.user) {
-          // Insert profile into Status table
-          const { error: dbError } = await supabaseClient.from('Status').insert([{ 
-            User_id: authData.user.id, 
-            display_name: displayName || email.split('@')[0], 
-            role: 'user' 
-          }]);
+        if (authData && authData.user) {
+          const { error: dbError } = await supabaseClient
+            .from('Status')
+            .insert([{
+              User_id: authData.user.id,
+              display_name: resolvedName,
+              role: 'user'
+            }]);
 
           if (dbError) {
-            console.error('Status Table Error:', dbError.message);
+            showError(
+              'Account created, but Status insert failed: ' +
+              dbError.message +
+              ' (Check RLS policies on the Status table or if email confirmation is required.)'
+            );
+            return;
           }
 
           if (authData.session) {
-            alert('Sign up successful!');
+            showInfo('Sign up successful! Redirecting...');
             handleRedirect();
           } else {
-            alert('Sign up successful! Please check your email to confirm your account before logging in.');
+            showInfo(
+              'Sign up successful! Check your email inbox (and Spam folder) for a confirmation link before logging in.'
+            );
           }
         }
       } else {
-        const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({ email, password });
+        const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+
         if (authError) throw authError;
 
-        if (authData.session) {
+        if (authData && authData.session) {
+          showInfo('Login successful! Redirecting...');
           handleRedirect();
         } else {
-          showError('Login succeeded, but no active session was returned. Check if email confirmation is required.');
+          showError('Login succeeded, but no active session was returned.');
         }
       }
     } catch (err) {
-      showError(err.message);
+      const msg = err && err.message ? err.message : String(err);
+      if (msg.toLowerCase().includes('error sending confirmation email')) {
+        showError(
+          'Error sending confirmation email: Supabase hit its built-in email rate limit or SMTP is not configured. ' +
+          'Check Supabase Auth Logs, configure Custom SMTP, or temporarily disable "Confirm email" under Authentication -> Providers -> Email while testing.'
+        );
+      } else {
+        showError(msg);
+      }
+    } finally {
+      setLoading(false);
     }
   });
 
+  function setLoading(loading) {
+    authBtn.disabled = loading;
+    toggleBtn.disabled = loading;
+    authBtn.innerText = loading ? 'Please wait...' : (isSignUp ? 'Create Account' : 'Sign In');
+  }
+
   function handleRedirect() {
-    window.location.href = 'https://ecovibe.github.io/'; 
+    window.location.assign(REDIRECT_URL);
   }
 
   function showError(msg) {
@@ -159,12 +302,20 @@
     banner.innerText = msg;
   }
 
-  function clearError() {
+  function showInfo(msg) {
+    infoBox.style.display = 'block';
+    infoBox.innerText = msg;
+  }
+
+  function clearMessages() {
     const banner = document.getElementById('debug-banner');
     banner.style.display = 'none';
     banner.innerText = '';
+    infoBox.style.display = 'none';
+    infoBox.innerText = '';
   }
 </script>
 
 </body>
 </html>
+
