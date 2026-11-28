@@ -4,182 +4,58 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
-  <title>Portal Access</title>
-  <!-- Supabase JS Client -->
+  <title>Portal Root</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body {
       font-family: Arial, sans-serif;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      background: #f4f4f9;
-      margin: 0;
+      max-width: 640px;
+      margin: 40px auto;
       padding: 16px;
-      box-sizing: border-box;
+      background: #f4f4f9;
     }
     .card {
       background: white;
-      padding: 2rem;
+      padding: 24px;
       border-radius: 8px;
       box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-      width: 100%;
-      max-width: 340px;
-      text-align: center;
-      box-sizing: border-box;
     }
-    .card.wide {
-      max-width: 560px;
-      text-align: left;
-    }
-    input {
-      width: 100%;
-      padding: 10px;
-      margin: 8px 0;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      box-sizing: border-box;
-      font-size: 1rem;
-    }
-    button {
-      width: 100%;
-      padding: 10px;
-      background: #007bff;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      margin-top: 10px;
-      font-size: 1rem;
-    }
-    button:hover:not(:disabled) {
-      background: #0056b3;
-    }
-    button:disabled {
-      background: #8bb9fe;
-      cursor: not-allowed;
-    }
-    .logout-btn {
-      background: #dc3545;
-      margin-top: 14px;
-      display: none;
-    }
-    .logout-btn:hover:not(:disabled) {
-      background: #b02a37;
-    }
-    .toggle-btn {
-      background: none;
-      color: #007bff;
-      border: none;
-      text-decoration: underline;
-      cursor: pointer;
-      margin-top: 15px;
-      width: auto;
-      font-size: 0.9rem;
-    }
-    .error-banner {
-      background: #ffdddd;
-      color: #9e0008;
-      border-left: 4px solid #d8000c;
-      padding: 12px;
-      border-radius: 4px;
-      margin-bottom: 15px;
-      font-size: 0.85rem;
-      line-height: 1.4;
-      display: none;
-      width: 100%;
-      max-width: 560px;
-      box-sizing: border-box;
-      word-break: break-word;
-      text-align: left;
-    }
-    .info-box {
-      background: #eef6ff;
-      color: #1a4b84;
-      padding: 10px;
-      border-radius: 4px;
-      margin-top: 12px;
-      font-size: 0.85rem;
-      line-height: 1.4;
-      display: none;
-      text-align: left;
-    }
-    #repo-browser {
-      display: none;
-      margin-top: 16px;
-      border-top: 1px solid #e5e7eb;
-      padding-top: 14px;
-    }
-    .nav-bar {
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
-    }
-    .back-btn {
-      width: auto;
-      margin-top: 0;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-      background: #4b5563;
-    }
-    .back-btn:hover:not(:disabled) {
-      background: #374151;
-    }
-    .current-path {
-      font-size: 0.85rem;
-      color: #374151;
-      font-weight: bold;
-      word-break: break-all;
     }
     .item-list {
       list-style: none;
       padding: 0;
-      margin: 0;
+      margin: 16px 0 0 0;
     }
     .item-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 9px 10px;
+      padding: 10px 12px;
       border: 1px solid #e5e7eb;
       border-radius: 6px;
       margin-bottom: 8px;
       background: #fafafa;
       gap: 10px;
     }
-    .dir-btn {
-      background: none;
+    a {
       color: #0056b3;
-      border: none;
-      padding: 0;
-      margin: 0;
-      width: auto;
-      text-align: left;
-      font-weight: bold;
-      font-size: 0.95rem;
-      text-decoration: underline;
-    }
-    .dir-btn:hover:not(:disabled) {
-      background: none;
-      color: #003d80;
-    }
-    .file-link {
-      color: #111827;
       text-decoration: none;
-      font-size: 0.92rem;
+      font-weight: bold;
       word-break: break-word;
     }
-    .file-link:hover {
+    a:hover {
       text-decoration: underline;
     }
     .badge {
       font-size: 0.75rem;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       background: #e5e7eb;
       color: #374151;
@@ -189,385 +65,152 @@
       background: #dbeafe;
       color: #1d4ed8;
     }
+    button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .logout-btn {
+      background: #dc3545;
+      color: white;
+    }
+    .logout-btn:hover {
+      background: #b02a37;
+    }
+    .error-box {
+      background: #ffdddd;
+      color: #9e0008;
+      border-left: 4px solid #d8000c;
+      padding: 10px;
+      border-radius: 4px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      display: none;
+    }
   </style>
 </head>
 <body>
-
-<div id="debug-banner" class="error-banner" role="alert"></div>
-
-<div class="card" id="main-card">
-  <h2 id="form-title">Login</h2>
-
-  <form id="auth-form">
-    <input type="email" id="email" placeholder="Email" autocomplete="email" required />
-    <input type="password" id="password" placeholder="Password" autocomplete="current-password" required />
-    <input type="text" id="display-name" placeholder="Display Name" autocomplete="name" style="display: none;" />
-
-    <button id="auth-btn" type="submit">Sign In</button>
-  </form>
-
-  <div id="info-box" class="info-box"></div>
-
-  <div id="repo-browser">
-    <div class="nav-bar">
-      <button class="back-btn" id="back-dir-btn" type="button" disabled>← Parent</button>
-      <span class="current-path" id="current-path">/ (Root)</span>
+  <div class="card" id="portal-card" style="display: none;">
+    <div class="top-bar">
+      <strong id="user-email"></strong>
+      <button class="logout-btn" id="logout-btn" type="button">Sign Out</button>
     </div>
-    <ul class="item-list" id="dir-items"></ul>
+
+    <h2>Directories & Files</h2>
+    <div class="error-box" id="error-box"></div>
+    <ul class="item-list" id="repo-list"></ul>
   </div>
 
-  <button class="logout-btn" id="logout-btn" type="button">Sign Out</button>
-  <button class="toggle-btn" id="toggle-mode" type="button">Need an account? Sign Up</button>
-</div>
+  <script>
+    const SUPABASE_URL = 'https://isharlulhlowapaijlqq.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzaGFybHVsaGxvd2FwYWlqbHFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzAzMTksImV4cCI6MjA5OTk0NjMxOX0.eyQafolkNY4N8CU5MgYfhhUUPKw9JB_b3saRczp7JIY';
+    const ROOT_URL = 'https://ecovibe.github.io/';
+    const GITHUB_OWNER = 'ecovibe';
+    const GITHUB_REPO = 'ecovibe.github.io';
 
-<script>
-  window.onerror = function (msg, url, line) {
-    showError('JS Error: ' + msg + ' (Line ' + line + ')');
-  };
+    const HIDDEN_FILES = new Set(['readme.md', 'index.html']);
 
-  window.addEventListener('unhandledrejection', function (event) {
-    const reason = event.reason && event.reason.message ? event.reason.message : String(event.reason);
-    showError('Unhandled Async Error: ' + reason);
-  });
-
-  // --- SUPABASE & GITHUB CONFIGURATION ---
-  const SUPABASE_URL = 'https://isharlulhlowapaijlqq.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzaGFybHVsaGxvd2FwYWlqbHFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzAzMTksImV4cCI6MjA5OTk0NjMxOX0.eyQafolkNY4N8CU5MgYfhhUUPKw9JB_b3saRczp7JIY';
-  const REDIRECT_URL = 'https://ecovibe.github.io/';
-
-  const GITHUB_OWNER = 'ecovibe';
-  const GITHUB_REPO = 'ecovibe.github.io';
-
-  let supabaseClient = null;
-  let isSignUp = false;
-  let currentDirPath = '';
-
-  const mainCard = document.getElementById('main-card');
-  const authForm = document.getElementById('auth-form');
-  const formTitle = document.getElementById('form-title');
-  const emailInput = document.getElementById('email');
-  const passwordInput = document.getElementById('password');
-  const displayNameInput = document.getElementById('display-name');
-  const authBtn = document.getElementById('auth-btn');
-  const logoutBtn = document.getElementById('logout-btn');
-  const toggleBtn = document.getElementById('toggle-mode');
-  const infoBox = document.getElementById('info-box');
-  const repoBrowser = document.getElementById('repo-browser');
-  const backDirBtn = document.getElementById('back-dir-btn');
-  const currentPathEl = document.getElementById('current-path');
-  const dirItemsEl = document.getElementById('dir-items');
-
-  try {
-    if (window.supabase && typeof window.supabase.createClient === 'function') {
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: true
-        }
-      });
-    } else {
-      showError('Supabase library failed to load from CDN. Check your connection and try reloading.');
-    }
-  } catch (e) {
-    showError('Supabase Init Error: ' + e.message);
-  }
-
-  window.addEventListener('DOMContentLoaded', async () => {
-    if (!supabaseClient) return;
-    try {
-      const { data, error } = await supabaseClient.auth.getSession();
-      if (error) {
-        showError('Session check failed: ' + error.message);
-        return;
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
       }
-      if (data && data.session) {
-        handleRedirect(data.session.user);
-      }
-    } catch (err) {
-      showError('Session check error: ' + err.message);
-    }
-  });
+    });
 
-  toggleBtn.addEventListener('click', () => {
-    clearMessages();
-    isSignUp = !isSignUp;
+    const portalCard = document.getElementById('portal-card');
+    const userEmail = document.getElementById('user-email');
+    const logoutBtn = document.getElementById('logout-btn');
+    const errorBox = document.getElementById('error-box');
+    const repoList = document.getElementById('repo-list');
 
-    if (isSignUp) {
-      formTitle.innerText = 'Sign Up';
-      authBtn.innerText = 'Create Account';
-      passwordInput.setAttribute('autocomplete', 'new-password');
-      displayNameInput.style.display = 'block';
-      toggleBtn.innerText = 'Already have an account? Log In';
-    } else {
-      formTitle.innerText = 'Login';
-      authBtn.innerText = 'Sign In';
-      passwordInput.setAttribute('autocomplete', 'current-password');
-      displayNameInput.style.display = 'none';
-      toggleBtn.innerText = 'Need an account? Sign Up';
-    }
-  });
+    logoutBtn.addEventListener('click', async () => {
+      await supabaseClient.auth.signOut();
+      window.location.assign(ROOT_URL);
+    });
 
-  authForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    clearMessages();
-
-    if (!supabaseClient) {
-      showError('Cannot authenticate: Supabase client is not initialized.');
-      return;
+    function showError(message) {
+      errorBox.style.display = 'block';
+      errorBox.innerText = message;
     }
 
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
-    const resolvedName = displayNameInput.value.trim() || email.split('@')[0];
+    async function loadRootContents() {
+      repoList.innerHTML = '<li class="item-row">Loading items...</li>';
+      const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/`;
 
-    if (!email || !password) {
-      showError('Please enter both email and password.');
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      if (isSignUp) {
-        const { data: authData, error: authError } = await supabaseClient.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: REDIRECT_URL,
-            data: {
-              display_name: resolvedName
-            }
-          }
+      try {
+        const response = await fetch(apiUrl, {
+          headers: { Accept: 'application/vnd.github+json' }
         });
 
-        if (authError) throw authError;
-
-        if (authData && authData.user) {
-          const { error: dbError } = await supabaseClient
-            .from('Status')
-            .insert([{
-              User_id: authData.user.id,
-              display_name: resolvedName,
-              role: 'user'
-            }]);
-
-          if (dbError) {
-            showError(
-              'Account created, but Status insert failed: ' +
-              dbError.message +
-              ' (Check RLS policies on the Status table or if email confirmation is required.)'
-            );
-            return;
-          }
-
-          if (authData.session) {
-            handleRedirect(authData.user);
-          } else {
-            showInfo(
-              'Sign up successful! Check your email inbox (and Spam folder) for a confirmation link before logging in.'
-            );
-          }
+        if (!response.ok) {
+          const body = await response.json().catch(() => ({}));
+          throw new Error(body.message || `HTTP ${response.status}`);
         }
-      } else {
-        const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
-          email,
-          password
-        });
 
-        if (authError) throw authError;
-
-        if (authData && authData.session) {
-          handleRedirect(authData.user);
-        } else {
-          showError('Login succeeded, but no active session was returned.');
+        const items = await response.json();
+        if (!Array.isArray(items)) {
+          throw new Error('Unexpected response from GitHub API.');
         }
-      }
-    } catch (err) {
-      const msg = err && err.message ? err.message : String(err);
-      if (msg.toLowerCase().includes('error sending confirmation email')) {
-        showError(
-          'Error sending confirmation email: Supabase hit its built-in email rate limit or SMTP is not configured. ' +
-          'Check Supabase Auth Logs, configure Custom SMTP, or temporarily disable "Confirm email" under Authentication -> Providers -> Email while testing.'
+
+        const filteredItems = items.filter(
+          (item) => !HIDDEN_FILES.has((item.name || '').toLowerCase())
         );
-      } else {
-        showError(msg);
-      }
-    } finally {
-      setLoading(false);
-    }
-  });
 
-  logoutBtn.addEventListener('click', async () => {
-    if (!supabaseClient) return;
-    logoutBtn.disabled = true;
-    logoutBtn.innerText = 'Signing out...';
+        filteredItems.sort((a, b) => {
+          if (a.type === b.type) return a.name.localeCompare(b.name);
+          return a.type === 'dir' ? -1 : 1;
+        });
 
-    const { error } = await supabaseClient.auth.signOut();
-    if (error) {
-      showError('Sign out failed: ' + error.message);
-      logoutBtn.disabled = false;
-      logoutBtn.innerText = 'Sign Out';
-      return;
-    }
+        repoList.innerHTML = '';
 
-    clearMessages();
-    currentDirPath = '';
-    repoBrowser.style.display = 'none';
-    mainCard.classList.remove('wide');
-    isSignUp = false;
-    formTitle.innerText = 'Login';
-    authForm.style.display = 'block';
-    toggleBtn.style.display = 'inline-block';
-    toggleBtn.innerText = 'Need an account? Sign Up';
-    authBtn.innerText = 'Sign In';
-    displayNameInput.style.display = 'none';
-    passwordInput.value = '';
-    logoutBtn.style.display = 'none';
-    logoutBtn.disabled = false;
-    logoutBtn.innerText = 'Sign Out';
-  });
+        if (filteredItems.length === 0) {
+          repoList.innerHTML = '<li class="item-row">No directories or other files to show.</li>';
+          return;
+        }
 
-  backDirBtn.addEventListener('click', () => {
-    if (!currentDirPath) return;
-    const parts = currentDirPath.split('/').filter(Boolean);
-    parts.pop();
-    loadDirectory(parts.join('/'));
-  });
+        for (const item of filteredItems) {
+          const li = document.createElement('li');
+          li.className = 'item-row';
 
-  async function loadDirectory(dirPath = '') {
-    currentDirPath = dirPath;
-    currentPathEl.innerText = dirPath ? '/' + dirPath : '/ (Root)';
-    backDirBtn.disabled = !dirPath;
-    dirItemsEl.innerHTML = '<li class="item-row">Loading directory...</li>';
-
-    const encodedPath = dirPath
-      ? '/' + dirPath.split('/').filter(Boolean).map(encodeURIComponent).join('/')
-      : '';
-    const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents${encodedPath}`;
-
-    try {
-      const response = await fetch(apiUrl, {
-        headers: { Accept: 'application/vnd.github+json' }
-      });
-
-      if (!response.ok) {
-        const errBody = await response.json().catch(() => ({}));
-        throw new Error(errBody.message || `GitHub API returned status ${response.status}`);
-      }
-
-      const items = await response.json();
-      if (!Array.isArray(items)) {
-        throw new Error('Selected path is not a directory.');
-      }
-
-      // Sort directories first, then files alphabetically
-      items.sort((a, b) => {
-        if (a.type === b.type) return a.name.localeCompare(b.name);
-        return a.type === 'dir' ? -1 : 1;
-      });
-
-      dirItemsEl.innerHTML = '';
-
-      if (items.length === 0) {
-        dirItemsEl.innerHTML = '<li class="item-row">This directory is empty.</li>';
-        return;
-      }
-
-      for (const item of items) {
-        const li = document.createElement('li');
-        li.className = 'item-row';
-
-        if (item.type === 'dir') {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'dir-btn';
-          btn.innerText = item.name + '/';
-          btn.addEventListener('click', () => loadDirectory(item.path));
-
-          const badge = document.createElement('span');
-          badge.className = 'badge dir';
-          badge.innerText = 'Directory Page';
-
-          li.appendChild(btn);
-          li.appendChild(badge);
-        } else {
           const link = document.createElement('a');
-          link.className = 'file-link';
-          link.href = item.html_url;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.innerText = item.name;
-
           const badge = document.createElement('span');
-          badge.className = 'badge';
-          badge.innerText = 'File';
+          badge.className = 'badge' + (item.type === 'dir' ? ' dir' : '');
+
+          if (item.type === 'dir') {
+            link.innerText = item.name + '/';
+            link.href = `${ROOT_URL}${item.path}/`;
+            badge.innerText = 'Directory';
+          } else {
+            link.innerText = item.name;
+            link.href = item.html_url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            badge.innerText = 'File';
+          }
 
           li.appendChild(link);
           li.appendChild(badge);
+          repoList.appendChild(li);
         }
-
-        dirItemsEl.appendChild(li);
+      } catch (err) {
+        repoList.innerHTML = '';
+        showError('Failed to load repository contents: ' + err.message);
       }
-    } catch (err) {
-      dirItemsEl.innerHTML = '';
-      showError('Failed to load GitHub directory: ' + err.message);
-    }
-  }
-
-  function setLoading(loading) {
-    authBtn.disabled = loading;
-    toggleBtn.disabled = loading;
-    authBtn.innerText = loading ? 'Please wait...' : (isSignUp ? 'Create Account' : 'Sign In');
-  }
-
-  function handleRedirect(user) {
-    const target = new URL(REDIRECT_URL);
-    const alreadyOnTarget =
-      window.location.origin === target.origin &&
-      window.location.pathname.replace(/\/$/, '') === target.pathname.replace(/\/$/, '');
-
-    if (!alreadyOnTarget) {
-      window.location.assign(REDIRECT_URL);
-      return;
     }
 
-    const name =
-      (user && user.user_metadata && user.user_metadata.display_name) ||
-      (user && user.email) ||
-      'User';
+    window.addEventListener('DOMContentLoaded', async () => {
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error || !data || !data.session) {
+        return;
+      }
 
-    mainCard.classList.add('wide');
-    formTitle.innerText = 'Welcome, ' + name;
-    authForm.style.display = 'none';
-    toggleBtn.style.display = 'none';
-    logoutBtn.style.display = 'block';
-    repoBrowser.style.display = 'block';
-    showInfo('Signed in as ' + (user && user.email ? user.email : name) + '. Select a directory below to open it.');
-
-    loadDirectory('');
-  }
-
-  function showError(msg) {
-    const banner = document.getElementById('debug-banner');
-    banner.style.display = 'block';
-    banner.innerText = msg;
-  }
-
-  function showInfo(msg) {
-    infoBox.style.display = 'block';
-    infoBox.innerText = msg;
-  }
-
-  function clearMessages() {
-    const banner = document.getElementById('debug-banner');
-    banner.style.display = 'none';
-    banner.innerText = '';
-    infoBox.style.display = 'none';
-    infoBox.innerText = '';
-  }
-</script>
-
+      userEmail.innerText = data.session.user.email;
+      portalCard.style.display = 'block';
+      await loadRootContents();
+    });
+  </script>
 </body>
 </html>
-
