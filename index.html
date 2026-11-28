@@ -57,6 +57,14 @@
       background: #8bb9fe;
       cursor: not-allowed;
     }
+    .logout-btn {
+      background: #dc3545;
+      margin-top: 14px;
+      display: none;
+    }
+    .logout-btn:hover:not(:disabled) {
+      background: #b02a37;
+    }
     .toggle-btn {
       background: none;
       color: #007bff;
@@ -113,6 +121,7 @@
 
   <div id="info-box" class="info-box"></div>
 
+  <button class="logout-btn" id="logout-btn" type="button">Sign Out</button>
   <button class="toggle-btn" id="toggle-mode" type="button">Need an account? Sign Up</button>
 </div>
 
@@ -140,6 +149,7 @@
   const passwordInput = document.getElementById('password');
   const displayNameInput = document.getElementById('display-name');
   const authBtn = document.getElementById('auth-btn');
+  const logoutBtn = document.getElementById('logout-btn');
   const toggleBtn = document.getElementById('toggle-mode');
   const infoBox = document.getElementById('info-box');
 
@@ -168,7 +178,7 @@
         return;
       }
       if (data && data.session) {
-        handleRedirect();
+        handleRedirect(data.session.user);
       }
     } catch (err) {
       showError('Session check error: ' + err.message);
@@ -248,8 +258,7 @@
           }
 
           if (authData.session) {
-            showInfo('Sign up successful! Redirecting...');
-            handleRedirect();
+            handleRedirect(authData.user);
           } else {
             showInfo(
               'Sign up successful! Check your email inbox (and Spam folder) for a confirmation link before logging in.'
@@ -265,8 +274,7 @@
         if (authError) throw authError;
 
         if (authData && authData.session) {
-          showInfo('Login successful! Redirecting...');
-          handleRedirect();
+          handleRedirect(authData.user);
         } else {
           showError('Login succeeded, but no active session was returned.');
         }
@@ -286,14 +294,60 @@
     }
   });
 
+  logoutBtn.addEventListener('click', async () => {
+    if (!supabaseClient) return;
+    logoutBtn.disabled = true;
+    logoutBtn.innerText = 'Signing out...';
+
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) {
+      showError('Sign out failed: ' + error.message);
+      logoutBtn.disabled = false;
+      logoutBtn.innerText = 'Sign Out';
+      return;
+    }
+
+    clearMessages();
+    isSignUp = false;
+    formTitle.innerText = 'Login';
+    authForm.style.display = 'block';
+    toggleBtn.style.display = 'inline-block';
+    toggleBtn.innerText = 'Need an account? Sign Up';
+    authBtn.innerText = 'Sign In';
+    displayNameInput.style.display = 'none';
+    passwordInput.value = '';
+    logoutBtn.style.display = 'none';
+    logoutBtn.disabled = false;
+    logoutBtn.innerText = 'Sign Out';
+  });
+
   function setLoading(loading) {
     authBtn.disabled = loading;
     toggleBtn.disabled = loading;
     authBtn.innerText = loading ? 'Please wait...' : (isSignUp ? 'Create Account' : 'Sign In');
   }
 
-  function handleRedirect() {
-    window.location.assign(REDIRECT_URL);
+  function handleRedirect(user) {
+    const target = new URL(REDIRECT_URL);
+    const alreadyOnTarget =
+      window.location.origin === target.origin &&
+      window.location.pathname.replace(/\/$/, '') === target.pathname.replace(/\/$/, '');
+
+    if (!alreadyOnTarget) {
+      window.location.assign(REDIRECT_URL);
+      return;
+    }
+
+    const name =
+      (user && user.user_metadata && user.user_metadata.display_name) ||
+      (user && user.email) ||
+      'User';
+
+    formTitle.innerText = 'Welcome, ' + name;
+    authForm.style.display = 'none';
+    toggleBtn.style.display = 'none';
+    logoutBtn.style.display = 'block';
+    showInfo('You are signed in as ' + (user && user.email ? user.email : name) + '.');
   }
 
   function showError(msg) {
