@@ -114,11 +114,16 @@
       font-size: 0.8rem;
       color: #6b7280;
     }
+    .portal-note {
+      color: #374151;
+      font-size: 0.9rem;
+      margin: 12px 0 6px 0;
+    }
     .section-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin: 18px 0 10px 0;
+      margin: 14px 0 10px 0;
       gap: 8px;
     }
     .section-head h2 {
@@ -277,6 +282,10 @@
       <button class="logout-btn" id="logout-btn" type="button">Sign Out</button>
     </div>
 
+    <p class="portal-note" id="portal-promise">
+      You're signed in — select any directory below to view its files.
+    </p>
+
     <div class="section-head">
       <h2 id="folder-title">Directories &amp; Files</h2>
       <div id="nav-controls" style="display: none;">
@@ -296,9 +305,7 @@
     const GITHUB_OWNER = 'ecovibe';
     const GITHUB_REPO = 'ecovibe.github.io';
 
-    const HIDDEN_FILES = new Set(['readme.md', 'index.html', '.nojekyll']);
-    const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
-    const SESSION_ACTIVITY_KEY = 'sb_session_last_activity';
+    const HIDDEN_FILES = new Set(['readme.md', 'index.html', '.nojekyll', 'directories.json']);
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
@@ -343,6 +350,8 @@
 
     let isPortalRendered = false;
     let currentPath = '';
+    let directoryManifestCache = null;
+    let useManifest = null;
 
     function clearMessages() {
       loginError.style.display = 'none';
@@ -426,50 +435,8 @@
       await loadDirectoryContents('');
     });
 
-    async function checkSupabaseSessionTimeout(session) {
-      if (!session) return false;
-
-      const now = Date.now();
-      const saved = JSON.parse(localStorage.getItem(SESSION_ACTIVITY_KEY) || 'null');
-
-      if (
-        saved &&
-        saved.userId === session.user.id &&
-        now - saved.lastActive > SIX_HOURS_MS
-      ) {
-        localStorage.removeItem(SESSION_ACTIVITY_KEY);
-        await supabaseClient.auth.signOut();
-        showLoginView('You were signed out after 6 hours of inactivity.');
-        return false;
-      }
-
-      localStorage.setItem(
-        SESSION_ACTIVITY_KEY,
-        JSON.stringify({ userId: session.user.id, lastActive: now })
-      );
-      return true;
-    }
-
-    let lastPing = 0;
-    function touchSupabaseSession() {
-      const now = Date.now();
-      if (now - lastPing < 30000) return;
-      lastPing = now;
-
-      const saved = JSON.parse(localStorage.getItem(SESSION_ACTIVITY_KEY) || 'null');
-      if (saved && saved.userId) {
-        saved.lastActive = now;
-        localStorage.setItem(SESSION_ACTIVITY_KEY, JSON.stringify(saved));
-      }
-    }
-
-    ['click', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach((evt) => {
-      window.addEventListener(evt, touchSupabaseSession, { passive: true });
-    });
-
     async function renderPortal(session) {
-      const stillValid = await checkSupabaseSessionTimeout(session);
-      if (!stillValid) return;
+      if (!session) return;
 
       loginCard.style.display = 'none';
       signupCard.style.display = 'none';
@@ -485,6 +452,74 @@
       }
     }
 
+    async function tryLoadManifest() {
+      if (useManifest === false) return null;
+      if (directoryManifestCache) return directoryManifestCache;
+
+      try {
+        const res = await fetch('./directories.json', { cache: 'no-store' });
+        if (!res.ok) {
+          useManifest = false;
+          return null;
+        }
+        const json = await res.json();
+        if (!json || typeof json !== 'object') {
+          useManifest = false;
+          return null;
+        }
+        directoryManifestCache = json;
+        useManifest = true;
+        return directoryManifestCache;
+      } catch (_) {
+        useManifest = false;
+        return null;
+      }
+    }
+
+    async function fetchFolderItems(folderPath) {
+      const manifest = await tryLoadManifest();
+      if (manifest) {
+        const list = Array.isArray(manifest[folderPath]) ? manifest[folderPath] : [];
+        return list.map((entry) => ({
+          name: entry.name,
+          path: entry.path || (folderPath ? `${folderPath}/${entry.name}` : entry.name),
+          type: entry.type === 'dir' ? 'dir' : 'file'
+        }));
+      }
+
+      const encodedPath = encodeRepoPath(folderPath);
+      const apiUrl = encodedPath
+        ? `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${encodedPath}`
+        : `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/`;
+
+      const response = await fetch(apiUrl, {
+        headers: { Accept: 'application/vnd.github+json' }
+      });
+
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.message || `HTTP ${response.status}`);
+      }
+
+      const items = await response.json();
+      if (!Array.isArray(items)) {
+        throw new Error('Unexpected response from GitHub API.');
+      }
+
+      return items
+        .filter((item) => {
+          const lowerName = (item.name || '').toLowerCase();
+          if (lowerName.startsWith('.git')) return false;
+          if (!folderPath && HIDDEN_FILES.has(lowerName)) return false;
+          return true;
+        })
+        .map((item) => ({
+          name: item.name,
+          path: item.path,
+          type: item.type === 'dir' ? 'dir' : 'file'
+        }));
+    }
+
     async function loadDirectoryContents(folderPath = '') {
       currentPath = folderPath;
       folderTitle.innerText = folderPath ? folderPath.split('/').pop() : 'Directories & Files';
@@ -492,46 +527,21 @@
       portalError.style.display = 'none';
       repoList.innerHTML = '<li class="item-row">Loading...</li>';
 
-      const encodedPath = encodeRepoPath(folderPath);
-      const apiUrl = encodedPath
-        ? `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${encodedPath}`
-        : `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/`;
-
       try {
-        const response = await fetch(apiUrl, {
-          headers: { Accept: 'application/vnd.github+json' }
-        });
-
-        if (!response.ok) {
-          const body = await response.json().catch(() => ({}));
-          throw new Error(body.message || `HTTP ${response.status}`);
-        }
-
-        const items = await response.json();
-        if (!Array.isArray(items)) {
-          throw new Error('Unexpected response from GitHub API.');
-        }
-
-        const filteredItems = items.filter((item) => {
-          const lowerName = (item.name || '').toLowerCase();
-          if (lowerName.startsWith('.git')) return false;
-          if (!folderPath && HIDDEN_FILES.has(lowerName)) return false;
-          return true;
-        });
-
-        filteredItems.sort((a, b) => {
+        const rawItems = await fetchFolderItems(folderPath);
+        const items = [...rawItems].sort((a, b) => {
           if (a.type === b.type) return a.name.localeCompare(b.name);
           return a.type === 'dir' ? -1 : 1;
         });
 
         repoList.innerHTML = '';
 
-        if (filteredItems.length === 0) {
+        if (items.length === 0) {
           repoList.innerHTML = '<li class="item-row">Nothing inside this folder yet.</li>';
           return;
         }
 
-        for (const item of filteredItems) {
+        for (const item of items) {
           const li = document.createElement('li');
           li.className = 'item-row';
 
@@ -588,10 +598,6 @@
       }
 
       if (data && data.session) {
-        localStorage.setItem(
-          SESSION_ACTIVITY_KEY,
-          JSON.stringify({ userId: data.session.user.id, lastActive: Date.now() })
-        );
         await renderPortal(data.session);
       }
     });
@@ -644,10 +650,6 @@
       }
 
       if (data && data.session) {
-        localStorage.setItem(
-          SESSION_ACTIVITY_KEY,
-          JSON.stringify({ userId: data.session.user.id, lastActive: Date.now() })
-        );
         await renderPortal(data.session);
       } else {
         showMessage(
@@ -660,7 +662,6 @@
 
     // Sign Out
     logoutBtn.addEventListener('click', async () => {
-      localStorage.removeItem(SESSION_ACTIVITY_KEY);
       await supabaseClient.auth.signOut();
       showLoginView('You have signed out.');
     });
@@ -668,27 +669,14 @@
     // Handles email verification link redirects & auth state changes
     supabaseClient.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_OUT') {
-        localStorage.removeItem(SESSION_ACTIVITY_KEY);
         showLoginView();
       } else if (event === 'SIGNED_IN' && session) {
         if (window.location.hash || window.location.search.includes('code=')) {
           window.history.replaceState({}, document.title, window.location.pathname);
         }
-        localStorage.setItem(
-          SESSION_ACTIVITY_KEY,
-          JSON.stringify({ userId: session.user.id, lastActive: Date.now() })
-        );
         await renderPortal(session);
       }
     });
-
-    // Periodic idle check every 60 seconds
-    setInterval(async () => {
-      const { data } = await supabaseClient.auth.getSession();
-      if (data && data.session) {
-        await checkSupabaseSessionTimeout(data.session);
-      }
-    }, 60 * 1000);
 
     // Initial load check
     window.addEventListener('DOMContentLoaded', async () => {
