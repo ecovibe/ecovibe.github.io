@@ -9,7 +9,7 @@
   <style>
     body {
       font-family: Arial, sans-serif;
-      max-width: 640px;
+      max-width: 600px;
       margin: 40px auto;
       padding: 16px;
       background: #f4f4f9;
@@ -88,56 +88,23 @@
       text-decoration: underline;
       cursor: pointer;
     }
-    .link-btn:hover {
-      color: #004494;
-    }
     .logout-btn {
       background: #dc3545;
       color: white;
       padding: 8px 12px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
     .logout-btn:hover {
       background: #b02a37;
-    }
-    .nav-btn {
-      background: #e5e7eb;
-      color: #111827;
-      padding: 6px 10px;
-      font-size: 0.82rem;
-    }
-    .nav-btn:hover {
-      background: #d1d5db;
     }
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e5e7eb;
       flex-wrap: wrap;
-    }
-    .path-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 6px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-      font-size: 0.88rem;
-    }
-    .path-text {
-      font-family: monospace;
-      color: #1f2937;
-      word-break: break-all;
-    }
-    .nav-actions {
-      display: flex;
-      gap: 6px;
     }
     .user-meta {
       font-size: 0.92rem;
@@ -147,59 +114,71 @@
       font-size: 0.8rem;
       color: #6b7280;
     }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 0 10px 0;
+      gap: 8px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+    .back-link {
+      background: none;
+      border: none;
+      color: #0056b3;
+      font-size: 0.88rem;
+      font-weight: bold;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
     .item-list {
       list-style: none;
       padding: 0;
-      margin: 14px 0 0 0;
+      margin: 0;
     }
     .item-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 12px;
-      border: 1px solid #e5e7eb;
-      border-radius: 6px;
-      margin-bottom: 8px;
-      background: #fafafa;
-      gap: 10px;
+      padding: 11px 14px;
+      border-bottom: 1px solid #f0f0f0;
+      gap: 12px;
     }
-    .item-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
+    .item-row:last-child {
+      border-bottom: none;
     }
-    a, .dir-link {
-      color: #0056b3;
-      text-decoration: none;
-      font-weight: bold;
-      word-break: break-word;
+    .item-name-btn, .item-file-link {
       background: none;
       border: none;
       padding: 0;
-      font-size: 0.95rem;
+      color: #111827;
+      text-decoration: none;
+      font-size: 0.96rem;
+      font-weight: 600;
       text-align: left;
       cursor: pointer;
+      word-break: break-word;
     }
-    a:hover, .dir-link:hover {
+    .item-name-btn:hover, .item-file-link:hover {
+      color: #0056b3;
       text-decoration: underline;
     }
-    .open-page-link {
-      font-size: 0.78rem;
-      font-weight: bold;
-      color: #047857;
-    }
-    .badge {
-      font-size: 0.75rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #e5e7eb;
-      color: #374151;
+    .visit-link {
+      color: #4b5563;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
       flex-shrink: 0;
     }
-    .badge.dir {
-      background: #dbeafe;
-      color: #1d4ed8;
+    .visit-link:hover {
+      color: #111827;
+      text-decoration: underline;
     }
     .msg-box {
       padding: 10px 12px;
@@ -298,13 +277,11 @@
       <button class="logout-btn" id="logout-btn" type="button">Sign Out</button>
     </div>
 
-    <h2>Directories &amp; Files</h2>
-
-    <div class="path-bar">
-      <span class="path-text" id="current-path-label">/</span>
-      <div class="nav-actions" id="nav-actions" style="display: none;">
-        <button class="nav-btn" id="up-btn" type="button">&larr; Up</button>
-        <button class="nav-btn" id="root-btn" type="button">Root</button>
+    <div class="section-head">
+      <h2 id="folder-title">Directories &amp; Files</h2>
+      <div id="nav-controls" style="display: none;">
+        <button class="back-link" id="up-btn" type="button">&larr; Back</button>
+        <button class="back-link" id="root-btn" type="button">Home</button>
       </div>
     </div>
 
@@ -359,8 +336,8 @@
     const userDisplay = document.getElementById('user-display');
     const userEmail = document.getElementById('user-email');
     const repoList = document.getElementById('repo-list');
-    const currentPathLabel = document.getElementById('current-path-label');
-    const navActions = document.getElementById('nav-actions');
+    const folderTitle = document.getElementById('folder-title');
+    const navControls = document.getElementById('nav-controls');
     const upBtn = document.getElementById('up-btn');
     const rootBtn = document.getElementById('root-btn');
 
@@ -414,11 +391,6 @@
     function showPortalError(text) {
       portalError.innerText = text;
       portalError.style.display = 'block';
-    }
-
-    function updatePathBar(folderPath) {
-      currentPathLabel.innerText = folderPath ? `/${folderPath}/` : '/';
-      navActions.style.display = folderPath ? 'flex' : 'none';
     }
 
     function encodeRepoPath(folderPath) {
@@ -515,9 +487,10 @@
 
     async function loadDirectoryContents(folderPath = '') {
       currentPath = folderPath;
-      updatePathBar(folderPath);
+      folderTitle.innerText = folderPath ? folderPath.split('/').pop() : 'Directories & Files';
+      navControls.style.display = folderPath ? 'flex' : 'none';
       portalError.style.display = 'none';
-      repoList.innerHTML = '<li class="item-row">Loading contents...</li>';
+      repoList.innerHTML = '<li class="item-row">Loading...</li>';
 
       const encodedPath = encodeRepoPath(folderPath);
       const apiUrl = encodedPath
@@ -554,7 +527,7 @@
         repoList.innerHTML = '';
 
         if (filteredItems.length === 0) {
-          repoList.innerHTML = '<li class="item-row">This directory is empty.</li>';
+          repoList.innerHTML = '<li class="item-row">Nothing inside this folder yet.</li>';
           return;
         }
 
@@ -562,46 +535,34 @@
           const li = document.createElement('li');
           li.className = 'item-row';
 
-          const actions = document.createElement('div');
-          actions.className = 'item-actions';
-
-          const badge = document.createElement('span');
-          badge.className = 'badge' + (item.type === 'dir' ? ' dir' : '');
-
           if (item.type === 'dir') {
-            const dirBtn = document.createElement('button');
-            dirBtn.type = 'button';
-            dirBtn.className = 'dir-link';
-            dirBtn.innerText = item.name + '/';
-            dirBtn.addEventListener('click', () => loadDirectoryContents(item.path));
+            const nameBtn = document.createElement('button');
+            nameBtn.type = 'button';
+            nameBtn.className = 'item-name-btn';
+            nameBtn.innerText = item.name + '/';
+            nameBtn.addEventListener('click', () => loadDirectoryContents(item.path));
 
-            const openPageLink = document.createElement('a');
-            openPageLink.className = 'open-page-link';
-            openPageLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}/`;
-            openPageLink.innerText = 'Open Page';
+            const visitLink = document.createElement('a');
+            visitLink.className = 'visit-link';
+            visitLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}/`;
+            visitLink.innerText = 'Open →';
 
-            badge.innerText = 'Directory';
-            actions.appendChild(openPageLink);
-            actions.appendChild(badge);
-            li.appendChild(dirBtn);
+            li.appendChild(nameBtn);
+            li.appendChild(visitLink);
           } else {
             const fileLink = document.createElement('a');
+            fileLink.className = 'item-file-link';
             fileLink.innerText = item.name;
-            fileLink.href = item.html_url;
-            fileLink.target = '_blank';
-            fileLink.rel = 'noopener noreferrer';
+            fileLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}`;
 
-            badge.innerText = 'File';
-            actions.appendChild(badge);
             li.appendChild(fileLink);
           }
 
-          li.appendChild(actions);
           repoList.appendChild(li);
         }
       } catch (err) {
         repoList.innerHTML = '';
-        showPortalError('Failed to load directory contents: ' + err.message);
+        showPortalError('Could not load folder contents: ' + err.message);
       }
     }
 
