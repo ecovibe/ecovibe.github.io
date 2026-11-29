@@ -113,17 +113,11 @@
       font-size: 0.8rem;
       color: #6b7280;
     }
-    .section-head {
+    .nav-bar {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 0 0 12px 0;
+      justify-content: flex-end;
       gap: 8px;
-    }
-    .section-head h2 {
-      margin: 0;
-      font-size: 1.15rem;
-      color: #111827;
+      margin-bottom: 10px;
     }
     .back-link {
       background: none;
@@ -167,6 +161,17 @@
     }
     .item-name-btn:hover, .item-file-link:hover {
       color: #0056b3;
+      text-decoration: underline;
+    }
+    .visit-link {
+      color: #4b5563;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .visit-link:hover {
+      color: #111827;
       text-decoration: underline;
     }
     .msg-box {
@@ -266,12 +271,9 @@
       <button class="logout-btn" id="logout-btn" type="button">Sign Out</button>
     </div>
 
-    <div class="section-head">
-      <h2 id="folder-title">Directories &amp; Files</h2>
-      <div id="nav-controls" style="display: none;">
-        <button class="back-link" id="up-btn" type="button">&larr; Back</button>
-        <button class="back-link" id="root-btn" type="button">Home</button>
-      </div>
+    <div class="nav-bar" id="nav-controls" style="display: none;">
+      <button class="back-link" id="up-btn" type="button">&larr; Back</button>
+      <button class="back-link" id="root-btn" type="button">Home</button>
     </div>
 
     <div class="msg-box msg-error" id="portal-error"></div>
@@ -323,7 +325,6 @@
     const userDisplay = document.getElementById('user-display');
     const userEmail = document.getElementById('user-email');
     const repoList = document.getElementById('repo-list');
-    const folderTitle = document.getElementById('folder-title');
     const navControls = document.getElementById('nav-controls');
     const upBtn = document.getElementById('up-btn');
     const rootBtn = document.getElementById('root-btn');
@@ -502,7 +503,6 @@
 
     async function loadDirectoryContents(folderPath = '') {
       currentPath = folderPath;
-      folderTitle.innerText = 'Directories & Files';
       navControls.style.display = folderPath ? 'flex' : 'none';
       portalError.style.display = 'none';
       repoList.innerHTML = '<li class="item-row">Loading...</li>';
@@ -531,12 +531,20 @@
             nameBtn.className = 'item-name-btn';
             nameBtn.innerText = item.name + '/';
             nameBtn.addEventListener('click', () => loadDirectoryContents(item.path));
+
+            const visitLink = document.createElement('a');
+            visitLink.className = 'visit-link';
+            visitLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}/`;
+            visitLink.innerText = 'Open →';
+
             li.appendChild(nameBtn);
+            li.appendChild(visitLink);
           } else {
             const fileLink = document.createElement('a');
             fileLink.className = 'item-file-link';
             fileLink.innerText = item.name;
             fileLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}`;
+
             li.appendChild(fileLink);
           }
 
