@@ -1,109 +1,95 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:," />
-  <title>News</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      max-width: 600px;
-      margin: 40px auto;
-      padding: 16px;
-      background: #f4f4f9;
-    }
-    .box {
-      background: white;
-      padding: 24px;
-      border-radius: 8px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-    }
-    a {
-      color: #007bff;
-      text-decoration: none;
-    }
-    a:hover {
-      text-decoration: underline;
-    }
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    button {
-      padding: 8px 12px;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-    .logout-btn {
-      background: #dc3545;
-      color: white;
-    }
-    .logout-btn:hover {
-      background: #b02a37;
-    }
-    .status {
-      font-size: 0.85rem;
-      color: #4b5563;
-      margin-bottom: 12px;
-    }
-  </style>
-</head>
-<body>
-  <div class="box" id="news-content" style="display: none;">
-    <div class="top-bar">
-      <a href="../">← Back to Main Portal</a>
-      <button class="logout-btn" id="logout-btn" type="button">Sign Out</button>
-    </div>
+<script>
+  const SUPABASE_URL = 'https://isharlulhlowapaijlqq.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzaGFybHVsaGxvd2FwYWlqbHFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzAzMTksImV4cCI6MjA5OTk0NjMxOX0.eyQafolkNY4N8CU5MgYfhhUUPKw9JB_b3saRczp7JIY';
+  const ROOT_URL = 'https://ecovibe.github.io/';
 
-    <h1>News</h1>
-    <p class="status" id="user-status"></p>
-    <p>This is the page inside the <strong>News/</strong> folder.</p>
-    <p><a href="../">Return to Portal Root</a></p>
-  </div>
+  const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+  const SESSION_ACTIVITY_KEY = 'sb_session_last_activity';
 
-  <script>
-    const SUPABASE_URL = 'https://isharlulhlowapaijlqq.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzaGFybHVsaGxvd2FwYWlqbHFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzAzMTksImV4cCI6MjA5OTk0NjMxOX0.eyQafolkNY4N8CU5MgYfhhUUPKw9JB_b3saRczp7JIY';
-    const ROOT_URL = 'https://ecovibe.github.io/';
-    const NEWS_DIR = 'News';
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  });
 
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
-      }
-    });
+  function redirectToRoot() {
+    window.location.replace(ROOT_URL);
+  }
 
-    const newsContent = document.getElementById('news-content');
-    const userStatus = document.getElementById('user-status');
-    const logoutBtn = document.getElementById('logout-btn');
+  async function checkSupabaseSessionTimeout(session) {
+    if (!session) {
+      redirectToRoot();
+      return false;
+    }
 
-    document.title = NEWS_DIR;
+    const now = Date.now();
+    const saved = JSON.parse(localStorage.getItem(SESSION_ACTIVITY_KEY) || 'null');
 
-    logoutBtn.addEventListener('click', async () => {
+    if (
+      saved &&
+      saved.userId === session.user.id &&
+      now - saved.lastActive > SIX_HOURS_MS
+    ) {
+      localStorage.removeItem(SESSION_ACTIVITY_KEY);
       await supabaseClient.auth.signOut();
-      window.location.assign(ROOT_URL);
-    });
+      redirectToRoot();
+      return false;
+    }
 
-    window.addEventListener('DOMContentLoaded', async () => {
-      const { data, error } = await supabaseClient.auth.getSession();
-      if (error || !data || !data.session) {
-        window.location.assign(ROOT_URL);
-        return;
-      }
+    localStorage.setItem(
+      SESSION_ACTIVITY_KEY,
+      JSON.stringify({ userId: session.user.id, lastActive: now })
+    );
+    return true;
+  }
 
-      userStatus.innerText = 'Signed in as ' + data.session.user.email + ' (' + NEWS_DIR + ')';
-      newsContent.style.display = 'block';
-    });
-  </script>
-</body>
-</html>
+  let lastPing = 0;
+  function touchSupabaseSession() {
+    const now = Date.now();
+    if (now - lastPing < 30000) return;
+    lastPing = now;
+
+    const saved = JSON.parse(localStorage.getItem(SESSION_ACTIVITY_KEY) || 'null');
+    if (saved && saved.userId) {
+      saved.lastActive = now;
+      localStorage.setItem(SESSION_ACTIVITY_KEY, JSON.stringify(saved));
+    }
+  }
+
+  ['click', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach((evt) => {
+    window.addEventListener(evt, touchSupabaseSession, { passive: true });
+  });
+
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT' || !session) {
+      localStorage.removeItem(SESSION_ACTIVITY_KEY);
+      redirectToRoot();
+    }
+  });
+
+  // Periodic idle check every 60 seconds
+  setInterval(async () => {
+    const { data } = await supabaseClient.auth.getSession();
+    await checkSupabaseSessionTimeout(data && data.session ? data.session : null);
+  }, 60 * 1000);
+
+  // Initial load check
+  window.addEventListener('DOMContentLoaded', async () => {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error || !data || !data.session) {
+      redirectToRoot();
+      return;
+    }
+
+    const isValid = await checkSupabaseSessionTimeout(data.session);
+    if (!isValid) return;
+
+    // Reveal protected subfolder content once session is verified
+    const appContent = document.getElementById('app-content');
+    if (appContent) {
+      appContent.style.display = 'block';
+    }
+  });
+</script>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
-  <title>Portal Root</title>
+  <title>Portal</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body {
@@ -13,12 +13,69 @@
       margin: 40px auto;
       padding: 16px;
       background: #f4f4f9;
+      box-sizing: border-box;
     }
     .card {
       background: white;
       padding: 24px;
       border-radius: 8px;
       box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: bold;
+    }
+    .primary-btn {
+      background: #0056b3;
+      color: white;
+      flex: 1;
+    }
+    .primary-btn:hover {
+      background: #004494;
+    }
+    .secondary-btn {
+      background: #4b5563;
+      color: white;
+      flex: 1;
+    }
+    .secondary-btn:hover {
+      background: #374151;
+    }
+    .logout-btn {
+      background: #dc3545;
+      color: white;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+    .logout-btn:hover {
+      background: #b02a37;
     }
     .top-bar {
       display: flex;
@@ -65,41 +122,62 @@
       background: #dbeafe;
       color: #1d4ed8;
     }
-    button {
-      padding: 8px 12px;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
+    .msg-box {
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-top: 12px;
       font-size: 0.9rem;
+      display: none;
     }
-    .logout-btn {
-      background: #dc3545;
-      color: white;
-    }
-    .logout-btn:hover {
-      background: #b02a37;
-    }
-    .error-box {
+    .msg-error {
       background: #ffdddd;
       color: #9e0008;
       border-left: 4px solid #d8000c;
-      padding: 10px;
-      border-radius: 4px;
-      margin-top: 10px;
-      font-size: 0.85rem;
-      display: none;
+    }
+    .msg-info {
+      background: #e0f2fe;
+      color: #075985;
+      border-left: 4px solid #0284c7;
     }
   </style>
 </head>
 <body>
+
+  <!-- Login / Sign Up View -->
+  <div class="card" id="auth-card" style="display: none;">
+    <h2>Portal Access</h2>
+    <p style="color:#4b5563;font-size:0.9rem;margin-top:0;">
+      Sign in or create an account to view directories.
+    </p>
+
+    <form id="auth-form">
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" minlength="6" required />
+      </div>
+      <div class="btn-row">
+        <button class="primary-btn" id="login-btn" type="submit">Sign In</button>
+        <button class="secondary-btn" id="signup-btn" type="button">Sign Up</button>
+      </div>
+    </form>
+
+    <div class="msg-box msg-error" id="auth-error"></div>
+    <div class="msg-box msg-info" id="auth-info"></div>
+  </div>
+
+  <!-- Authenticated Portal View -->
   <div class="card" id="portal-card" style="display: none;">
     <div class="top-bar">
       <strong id="user-email"></strong>
       <button class="logout-btn" id="logout-btn" type="button">Sign Out</button>
     </div>
 
-    <h2>Directories & Files</h2>
-    <div class="error-box" id="error-box"></div>
+    <h2>Directories &amp; Files</h2>
+    <div class="msg-box msg-error" id="portal-error"></div>
     <ul class="item-list" id="repo-list"></ul>
   </div>
 
@@ -111,6 +189,8 @@
     const GITHUB_REPO = 'ecovibe.github.io';
 
     const HIDDEN_FILES = new Set(['readme.md', 'index.html']);
+    const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+    const SESSION_ACTIVITY_KEY = 'sb_session_last_activity';
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
@@ -120,24 +200,103 @@
       }
     });
 
+    const authCard = document.getElementById('auth-card');
     const portalCard = document.getElementById('portal-card');
-    const userEmail = document.getElementById('user-email');
+    const authForm = document.getElementById('auth-form');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const loginBtn = document.getElementById('login-btn');
+    const signupBtn = document.getElementById('signup-btn');
     const logoutBtn = document.getElementById('logout-btn');
-    const errorBox = document.getElementById('error-box');
+    const authError = document.getElementById('auth-error');
+    const authInfo = document.getElementById('auth-info');
+    const portalError = document.getElementById('portal-error');
+    const userEmail = document.getElementById('user-email');
     const repoList = document.getElementById('repo-list');
 
-    logoutBtn.addEventListener('click', async () => {
-      await supabaseClient.auth.signOut();
-      window.location.assign(ROOT_URL);
+    let isPortalRendered = false;
+
+    function showAuthMessage(type, text) {
+      authError.style.display = 'none';
+      authInfo.style.display = 'none';
+      if (!text) return;
+      const target = type === 'error' ? authError : authInfo;
+      target.innerText = text;
+      target.style.display = 'block';
+    }
+
+    function showPortalError(text) {
+      portalError.innerText = text;
+      portalError.style.display = 'block';
+    }
+
+    function showLoginView(infoMessage = '') {
+      isPortalRendered = false;
+      portalCard.style.display = 'none';
+      authCard.style.display = 'block';
+      if (infoMessage) {
+        showAuthMessage('info', infoMessage);
+      }
+    }
+
+    async function checkSupabaseSessionTimeout(session) {
+      if (!session) return false;
+
+      const now = Date.now();
+      const saved = JSON.parse(localStorage.getItem(SESSION_ACTIVITY_KEY) || 'null');
+
+      if (
+        saved &&
+        saved.userId === session.user.id &&
+        now - saved.lastActive > SIX_HOURS_MS
+      ) {
+        localStorage.removeItem(SESSION_ACTIVITY_KEY);
+        await supabaseClient.auth.signOut();
+        showLoginView('You were signed out after 6 hours of inactivity.');
+        return false;
+      }
+
+      localStorage.setItem(
+        SESSION_ACTIVITY_KEY,
+        JSON.stringify({ userId: session.user.id, lastActive: now })
+      );
+      return true;
+    }
+
+    let lastPing = 0;
+    function touchSupabaseSession() {
+      const now = Date.now();
+      if (now - lastPing < 30000) return;
+      lastPing = now;
+
+      const saved = JSON.parse(localStorage.getItem(SESSION_ACTIVITY_KEY) || 'null');
+      if (saved && saved.userId) {
+        saved.lastActive = now;
+        localStorage.setItem(SESSION_ACTIVITY_KEY, JSON.stringify(saved));
+      }
+    }
+
+    ['click', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach((evt) => {
+      window.addEventListener(evt, touchSupabaseSession, { passive: true });
     });
 
-    function showError(message) {
-      errorBox.style.display = 'block';
-      errorBox.innerText = message;
+    async function renderPortal(session) {
+      const stillValid = await checkSupabaseSessionTimeout(session);
+      if (!stillValid) return;
+
+      authCard.style.display = 'none';
+      portalCard.style.display = 'block';
+      userEmail.innerText = session.user.email;
+
+      if (!isPortalRendered) {
+        isPortalRendered = true;
+        await loadRootContents();
+      }
     }
 
     async function loadRootContents() {
-      repoList.innerHTML = '<li class="item-row">Loading items...</li>';
+      portalError.style.display = 'none';
+      repoList.innerHTML = '<li class="item-row">Loading directories...</li>';
       const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/`;
 
       try {
@@ -197,20 +356,125 @@
         }
       } catch (err) {
         repoList.innerHTML = '';
-        showError('Failed to load repository contents: ' + err.message);
+        showPortalError('Failed to load repository contents: ' + err.message);
       }
     }
 
-    window.addEventListener('DOMContentLoaded', async () => {
-      const { data, error } = await supabaseClient.auth.getSession();
-      if (error || !data || !data.session) {
+    // Sign In
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showAuthMessage('', '');
+      loginBtn.disabled = true;
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      loginBtn.disabled = false;
+
+      if (error) {
+        showAuthMessage('error', error.message);
         return;
       }
 
-      userEmail.innerText = data.session.user.email;
-      portalCard.style.display = 'block';
-      await loadRootContents();
+      if (data && data.session) {
+        localStorage.setItem(
+          SESSION_ACTIVITY_KEY,
+          JSON.stringify({ userId: data.session.user.id, lastActive: Date.now() })
+        );
+        await renderPortal(data.session);
+      }
+    });
+
+    // Sign Up (with email verification redirect to ROOT_URL)
+    signupBtn.addEventListener('click', async () => {
+      showAuthMessage('', '');
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email || password.length < 6) {
+        showAuthMessage('error', 'Enter a valid email and a password of at least 6 characters.');
+        return;
+      }
+
+      signupBtn.disabled = true;
+
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: ROOT_URL
+        }
+      });
+
+      signupBtn.disabled = false;
+
+      if (error) {
+        showAuthMessage('error', error.message);
+        return;
+      }
+
+      if (data && data.session) {
+        localStorage.setItem(
+          SESSION_ACTIVITY_KEY,
+          JSON.stringify({ userId: data.session.user.id, lastActive: Date.now() })
+        );
+        await renderPortal(data.session);
+      } else {
+        showAuthMessage(
+          'info',
+          'Account created! Check your inbox and click the verification link to complete sign-in.'
+        );
+      }
+    });
+
+    // Sign Out
+    logoutBtn.addEventListener('click', async () => {
+      localStorage.removeItem(SESSION_ACTIVITY_KEY);
+      await supabaseClient.auth.signOut();
+      showLoginView('You have signed out.');
+    });
+
+    // Handles email verification link redirects & auth state changes
+    supabaseClient.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_OUT') {
+        localStorage.removeItem(SESSION_ACTIVITY_KEY);
+        showLoginView();
+      } else if (event === 'SIGNED_IN' && session) {
+        // Clean auth tokens/codes from URL after clicking email verification link
+        if (window.location.hash || window.location.search.includes('code=')) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        localStorage.setItem(
+          SESSION_ACTIVITY_KEY,
+          JSON.stringify({ userId: session.user.id, lastActive: Date.now() })
+        );
+        await renderPortal(session);
+      }
+    });
+
+    // Periodic idle check every 60 seconds
+    setInterval(async () => {
+      const { data } = await supabaseClient.auth.getSession();
+      if (data && data.session) {
+        await checkSupabaseSessionTimeout(data.session);
+      }
+    }, 60 * 1000);
+
+    // Initial load check
+    window.addEventListener('DOMContentLoaded', async () => {
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error || !data || !data.session) {
+        showLoginView();
+        return;
+      }
+      await renderPortal(data.session);
     });
   </script>
 </body>
 </html>
+
