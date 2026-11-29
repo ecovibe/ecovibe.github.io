@@ -38,11 +38,13 @@
       font-size: 1rem;
       box-sizing: border-box;
     }
+    .hint {
+      font-size: 0.78rem;
+      color: #6b7280;
+      margin-top: 4px;
+    }
     .btn-row {
-      display: flex;
-      gap: 10px;
       margin-top: 14px;
-      flex-wrap: wrap;
     }
     button {
       padding: 10px 14px;
@@ -55,7 +57,7 @@
     .primary-btn {
       background: #0056b3;
       color: white;
-      flex: 1;
+      width: 100%;
     }
     .primary-btn:hover {
       background: #004494;
@@ -63,10 +65,31 @@
     .secondary-btn {
       background: #4b5563;
       color: white;
-      flex: 1;
+      width: 100%;
     }
     .secondary-btn:hover {
       background: #374151;
+    }
+    .switch-row {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #e5e7eb;
+      font-size: 0.9rem;
+      color: #4b5563;
+      text-align: center;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #0056b3;
+      padding: 0;
+      font-size: 0.9rem;
+      font-weight: bold;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .link-btn:hover {
+      color: #004494;
     }
     .logout-btn {
       background: #dc3545;
@@ -84,6 +107,14 @@
       gap: 10px;
       margin-bottom: 16px;
       flex-wrap: wrap;
+    }
+    .user-meta {
+      font-size: 0.92rem;
+      color: #111827;
+    }
+    .user-sub {
+      font-size: 0.8rem;
+      color: #6b7280;
     }
     .item-list {
       list-style: none;
@@ -128,6 +159,7 @@
       margin-top: 12px;
       font-size: 0.9rem;
       display: none;
+      word-break: break-word;
     }
     .msg-error {
       background: #ffdddd;
@@ -143,36 +175,78 @@
 </head>
 <body>
 
-  <!-- Login / Sign Up View -->
-  <div class="card" id="auth-card" style="display: none;">
-    <h2>Portal Access</h2>
+  <!-- Sign In View -->
+  <div class="card" id="login-card" style="display: none;">
+    <h2>Sign In</h2>
     <p style="color:#4b5563;font-size:0.9rem;margin-top:0;">
-      Sign in or create an account to view directories.
+      Enter your email and password to access the portal.
     </p>
 
-    <form id="auth-form">
+    <form id="login-form">
       <div class="field">
-        <label for="email">Email</label>
-        <input id="email" type="email" autocomplete="email" required />
+        <label for="login-email">Email</label>
+        <input id="login-email" type="email" autocomplete="email" required />
       </div>
       <div class="field">
-        <label for="password">Password</label>
-        <input id="password" type="password" autocomplete="current-password" minlength="6" required />
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" autocomplete="current-password" minlength="6" required />
       </div>
       <div class="btn-row">
         <button class="primary-btn" id="login-btn" type="submit">Sign In</button>
-        <button class="secondary-btn" id="signup-btn" type="button">Sign Up</button>
       </div>
     </form>
 
-    <div class="msg-box msg-error" id="auth-error"></div>
-    <div class="msg-box msg-info" id="auth-info"></div>
+    <div class="msg-box msg-error" id="login-error"></div>
+    <div class="msg-box msg-info" id="login-info"></div>
+
+    <div class="switch-row">
+      Don't have an account?
+      <button class="link-btn" id="go-signup-btn" type="button">Create an account</button>
+    </div>
+  </div>
+
+  <!-- Sign Up View -->
+  <div class="card" id="signup-card" style="display: none;">
+    <h2>Create Account</h2>
+    <p style="color:#4b5563;font-size:0.9rem;margin-top:0;">
+      Choose a username and register with your email address.
+    </p>
+
+    <form id="signup-form">
+      <div class="field">
+        <label for="signup-username">Username</label>
+        <input id="signup-username" type="text" autocomplete="username" placeholder="e.g. cool_user" required />
+        <div class="hint">3–20 characters: letters, numbers, or underscores only.</div>
+      </div>
+      <div class="field">
+        <label for="signup-email">Email</label>
+        <input id="signup-email" type="email" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="signup-password">Password</label>
+        <input id="signup-password" type="password" autocomplete="new-password" minlength="6" required />
+      </div>
+      <div class="btn-row">
+        <button class="secondary-btn" id="signup-btn" type="submit">Sign Up</button>
+      </div>
+    </form>
+
+    <div class="msg-box msg-error" id="signup-error"></div>
+    <div class="msg-box msg-info" id="signup-info"></div>
+
+    <div class="switch-row">
+      Already have an account?
+      <button class="link-btn" id="go-login-btn" type="button">Sign In instead</button>
+    </div>
   </div>
 
   <!-- Authenticated Portal View -->
   <div class="card" id="portal-card" style="display: none;">
     <div class="top-bar">
-      <strong id="user-email"></strong>
+      <div class="user-meta">
+        <strong id="user-display"></strong>
+        <div class="user-sub" id="user-email"></div>
+      </div>
       <button class="logout-btn" id="logout-btn" type="button">Sign Out</button>
     </div>
 
@@ -188,7 +262,7 @@
     const GITHUB_OWNER = 'ecovibe';
     const GITHUB_REPO = 'ecovibe.github.io';
 
-    const HIDDEN_FILES = new Set(['readme.md', 'index.html']);
+    const HIDDEN_FILES = new Set(['readme.md', 'index.html', '.nojekyll']);
     const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
     const SESSION_ACTIVITY_KEY = 'sb_session_last_activity';
 
@@ -200,29 +274,77 @@
       }
     });
 
-    const authCard = document.getElementById('auth-card');
+    const loginCard = document.getElementById('login-card');
+    const signupCard = document.getElementById('signup-card');
     const portalCard = document.getElementById('portal-card');
-    const authForm = document.getElementById('auth-form');
-    const emailInput = document.getElementById('email');
-    const passwordInput = document.getElementById('password');
+
+    const loginForm = document.getElementById('login-form');
+    const signupForm = document.getElementById('signup-form');
+
+    const loginEmailInput = document.getElementById('login-email');
+    const loginPasswordInput = document.getElementById('login-password');
     const loginBtn = document.getElementById('login-btn');
+    const loginError = document.getElementById('login-error');
+    const loginInfo = document.getElementById('login-info');
+
+    const signupUsernameInput = document.getElementById('signup-username');
+    const signupEmailInput = document.getElementById('signup-email');
+    const signupPasswordInput = document.getElementById('signup-password');
     const signupBtn = document.getElementById('signup-btn');
+    const signupError = document.getElementById('signup-error');
+    const signupInfo = document.getElementById('signup-info');
+
+    const goSignupBtn = document.getElementById('go-signup-btn');
+    const goLoginBtn = document.getElementById('go-login-btn');
     const logoutBtn = document.getElementById('logout-btn');
-    const authError = document.getElementById('auth-error');
-    const authInfo = document.getElementById('auth-info');
+
     const portalError = document.getElementById('portal-error');
+    const userDisplay = document.getElementById('user-display');
     const userEmail = document.getElementById('user-email');
     const repoList = document.getElementById('repo-list');
 
     let isPortalRendered = false;
 
-    function showAuthMessage(type, text) {
-      authError.style.display = 'none';
-      authInfo.style.display = 'none';
+    function clearMessages() {
+      loginError.style.display = 'none';
+      loginInfo.style.display = 'none';
+      signupError.style.display = 'none';
+      signupInfo.style.display = 'none';
+    }
+
+    function showMessage(view, type, text) {
+      clearMessages();
       if (!text) return;
-      const target = type === 'error' ? authError : authInfo;
+
+      const errBox = view === 'signup' ? signupError : loginError;
+      const infoBox = view === 'signup' ? signupInfo : loginInfo;
+      const target = type === 'error' ? errBox : infoBox;
       target.innerText = text;
       target.style.display = 'block';
+    }
+
+    function showLoginView(infoMessage = '') {
+      isPortalRendered = false;
+      portalCard.style.display = 'none';
+      signupCard.style.display = 'none';
+      loginCard.style.display = 'block';
+      if (infoMessage) {
+        showMessage('login', 'info', infoMessage);
+      } else {
+        clearMessages();
+      }
+    }
+
+    function showSignupView(infoMessage = '') {
+      isPortalRendered = false;
+      portalCard.style.display = 'none';
+      loginCard.style.display = 'none';
+      signupCard.style.display = 'block';
+      if (infoMessage) {
+        showMessage('signup', 'info', infoMessage);
+      } else {
+        clearMessages();
+      }
     }
 
     function showPortalError(text) {
@@ -230,14 +352,19 @@
       portalError.style.display = 'block';
     }
 
-    function showLoginView(infoMessage = '') {
-      isPortalRendered = false;
-      portalCard.style.display = 'none';
-      authCard.style.display = 'block';
-      if (infoMessage) {
-        showAuthMessage('info', infoMessage);
+    goSignupBtn.addEventListener('click', () => {
+      if (loginEmailInput.value.trim() && !signupEmailInput.value.trim()) {
+        signupEmailInput.value = loginEmailInput.value.trim();
       }
-    }
+      showSignupView();
+    });
+
+    goLoginBtn.addEventListener('click', () => {
+      if (signupEmailInput.value.trim() && !loginEmailInput.value.trim()) {
+        loginEmailInput.value = signupEmailInput.value.trim();
+      }
+      showLoginView();
+    });
 
     async function checkSupabaseSessionTimeout(session) {
       if (!session) return false;
@@ -284,9 +411,13 @@
       const stillValid = await checkSupabaseSessionTimeout(session);
       if (!stillValid) return;
 
-      authCard.style.display = 'none';
+      loginCard.style.display = 'none';
+      signupCard.style.display = 'none';
       portalCard.style.display = 'block';
-      userEmail.innerText = session.user.email;
+
+      const metaUsername = session.user.user_metadata && session.user.user_metadata.username;
+      userDisplay.innerText = metaUsername ? `@${metaUsername}` : session.user.email;
+      userEmail.innerText = metaUsername ? session.user.email : '';
 
       if (!isPortalRendered) {
         isPortalRendered = true;
@@ -314,9 +445,10 @@
           throw new Error('Unexpected response from GitHub API.');
         }
 
-        const filteredItems = items.filter(
-          (item) => !HIDDEN_FILES.has((item.name || '').toLowerCase())
-        );
+        const filteredItems = items.filter((item) => {
+          const lowerName = (item.name || '').toLowerCase();
+          return !HIDDEN_FILES.has(lowerName) && !lowerName.startsWith('.git');
+        });
 
         filteredItems.sort((a, b) => {
           if (a.type === b.type) return a.name.localeCompare(b.name);
@@ -326,7 +458,8 @@
         repoList.innerHTML = '';
 
         if (filteredItems.length === 0) {
-          repoList.innerHTML = '<li class="item-row">No directories or other files to show.</li>';
+          repoList.innerHTML =
+            '<li class="item-row">No directories or extra files found in repository root (only index.html / README.md / hidden files).</li>';
           return;
         }
 
@@ -340,7 +473,7 @@
 
           if (item.type === 'dir') {
             link.innerText = item.name + '/';
-            link.href = `${ROOT_URL}${item.path}/`;
+            link.href = `${ROOT_URL}${encodeURIComponent(item.path)}/`;
             badge.innerText = 'Directory';
           } else {
             link.innerText = item.name;
@@ -361,13 +494,13 @@
     }
 
     // Sign In
-    authForm.addEventListener('submit', async (e) => {
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      showAuthMessage('', '');
+      showMessage('login', '', '');
       loginBtn.disabled = true;
 
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
+      const email = loginEmailInput.value.trim();
+      const password = loginPasswordInput.value;
 
       const { data, error } = await supabaseClient.auth.signInWithPassword({
         email,
@@ -377,7 +510,7 @@
       loginBtn.disabled = false;
 
       if (error) {
-        showAuthMessage('error', error.message);
+        showMessage('login', 'error', error.message);
         return;
       }
 
@@ -390,14 +523,30 @@
       }
     });
 
-    // Sign Up (with email verification redirect to ROOT_URL)
-    signupBtn.addEventListener('click', async () => {
-      showAuthMessage('', '');
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
+    // Sign Up (with username + email verification redirect to ROOT_URL)
+    signupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showMessage('signup', '', '');
+
+      const username = signupUsernameInput.value.trim();
+      const email = signupEmailInput.value.trim();
+      const password = signupPasswordInput.value;
+
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
+        showMessage(
+          'signup',
+          'error',
+          'Username must be 3–20 characters using only letters, numbers, or underscores.'
+        );
+        return;
+      }
 
       if (!email || password.length < 6) {
-        showAuthMessage('error', 'Enter a valid email and a password of at least 6 characters.');
+        showMessage(
+          'signup',
+          'error',
+          'Enter a valid email and a password of at least 6 characters.'
+        );
         return;
       }
 
@@ -407,14 +556,17 @@
         email,
         password,
         options: {
-          emailRedirectTo: ROOT_URL
+          emailRedirectTo: ROOT_URL,
+          data: {
+            username
+          }
         }
       });
 
       signupBtn.disabled = false;
 
       if (error) {
-        showAuthMessage('error', error.message);
+        showMessage('signup', 'error', error.message);
         return;
       }
 
@@ -425,9 +577,10 @@
         );
         await renderPortal(data.session);
       } else {
-        showAuthMessage(
+        showMessage(
+          'signup',
           'info',
-          'Account created! Check your inbox and click the verification link to complete sign-in.'
+          `Account created for @${username}! Check your inbox and click the verification link to complete sign-in.`
         );
       }
     });
@@ -445,7 +598,6 @@
         localStorage.removeItem(SESSION_ACTIVITY_KEY);
         showLoginView();
       } else if (event === 'SIGNED_IN' && session) {
-        // Clean auth tokens/codes from URL after clicking email verification link
         if (window.location.hash || window.location.search.includes('code=')) {
           window.history.replaceState({}, document.title, window.location.pathname);
         }
