@@ -102,8 +102,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 18px;
       flex-wrap: wrap;
     }
     .user-meta {
@@ -114,21 +113,17 @@
       font-size: 0.8rem;
       color: #6b7280;
     }
-    .portal-note {
-      color: #374151;
-      font-size: 0.9rem;
-      margin: 12px 0 6px 0;
-    }
     .section-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin: 14px 0 10px 0;
+      margin: 0 0 12px 0;
       gap: 8px;
     }
     .section-head h2 {
       margin: 0;
       font-size: 1.15rem;
+      color: #111827;
     }
     .back-link {
       background: none;
@@ -152,11 +147,11 @@
       justify-content: space-between;
       align-items: center;
       padding: 11px 14px;
-      border-bottom: 1px solid #f0f0f0;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background: #fafafa;
       gap: 12px;
-    }
-    .item-row:last-child {
-      border-bottom: none;
     }
     .item-name-btn, .item-file-link {
       background: none;
@@ -172,17 +167,6 @@
     }
     .item-name-btn:hover, .item-file-link:hover {
       color: #0056b3;
-      text-decoration: underline;
-    }
-    .visit-link {
-      color: #4b5563;
-      text-decoration: none;
-      font-size: 0.82rem;
-      font-weight: 600;
-      flex-shrink: 0;
-    }
-    .visit-link:hover {
-      color: #111827;
       text-decoration: underline;
     }
     .msg-box {
@@ -281,10 +265,6 @@
       </div>
       <button class="logout-btn" id="logout-btn" type="button">Sign Out</button>
     </div>
-
-    <p class="portal-note" id="portal-promise">
-      You're signed in — select any directory below to view its files.
-    </p>
 
     <div class="section-head">
       <h2 id="folder-title">Directories &amp; Files</h2>
@@ -522,7 +502,7 @@
 
     async function loadDirectoryContents(folderPath = '') {
       currentPath = folderPath;
-      folderTitle.innerText = folderPath ? folderPath.split('/').pop() : 'Directories & Files';
+      folderTitle.innerText = 'Directories & Files';
       navControls.style.display = folderPath ? 'flex' : 'none';
       portalError.style.display = 'none';
       repoList.innerHTML = '<li class="item-row">Loading...</li>';
@@ -551,20 +531,12 @@
             nameBtn.className = 'item-name-btn';
             nameBtn.innerText = item.name + '/';
             nameBtn.addEventListener('click', () => loadDirectoryContents(item.path));
-
-            const visitLink = document.createElement('a');
-            visitLink.className = 'visit-link';
-            visitLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}/`;
-            visitLink.innerText = 'Open →';
-
             li.appendChild(nameBtn);
-            li.appendChild(visitLink);
           } else {
             const fileLink = document.createElement('a');
             fileLink.className = 'item-file-link';
             fileLink.innerText = item.name;
             fileLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}`;
-
             li.appendChild(fileLink);
           }
 
