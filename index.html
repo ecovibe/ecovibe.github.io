@@ -100,6 +100,15 @@
     .logout-btn:hover {
       background: #b02a37;
     }
+    .nav-btn {
+      background: #e5e7eb;
+      color: #111827;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+    .nav-btn:hover {
+      background: #d1d5db;
+    }
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -107,6 +116,28 @@
       gap: 10px;
       margin-bottom: 16px;
       flex-wrap: wrap;
+    }
+    .path-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+    .path-text {
+      font-family: monospace;
+      color: #1f2937;
+      word-break: break-all;
+    }
+    .nav-actions {
+      display: flex;
+      gap: 6px;
     }
     .user-meta {
       font-size: 0.92rem;
@@ -119,7 +150,7 @@
     .item-list {
       list-style: none;
       padding: 0;
-      margin: 16px 0 0 0;
+      margin: 14px 0 0 0;
     }
     .item-row {
       display: flex;
@@ -132,14 +163,31 @@
       background: #fafafa;
       gap: 10px;
     }
-    a {
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    a, .dir-link {
       color: #0056b3;
       text-decoration: none;
       font-weight: bold;
       word-break: break-word;
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.95rem;
+      text-align: left;
+      cursor: pointer;
     }
-    a:hover {
+    a:hover, .dir-link:hover {
       text-decoration: underline;
+    }
+    .open-page-link {
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: #047857;
     }
     .badge {
       font-size: 0.75rem;
@@ -251,6 +299,15 @@
     </div>
 
     <h2>Directories &amp; Files</h2>
+
+    <div class="path-bar">
+      <span class="path-text" id="current-path-label">/</span>
+      <div class="nav-actions" id="nav-actions" style="display: none;">
+        <button class="nav-btn" id="up-btn" type="button">&larr; Up</button>
+        <button class="nav-btn" id="root-btn" type="button">Root</button>
+      </div>
+    </div>
+
     <div class="msg-box msg-error" id="portal-error"></div>
     <ul class="item-list" id="repo-list"></ul>
   </div>
@@ -302,8 +359,13 @@
     const userDisplay = document.getElementById('user-display');
     const userEmail = document.getElementById('user-email');
     const repoList = document.getElementById('repo-list');
+    const currentPathLabel = document.getElementById('current-path-label');
+    const navActions = document.getElementById('nav-actions');
+    const upBtn = document.getElementById('up-btn');
+    const rootBtn = document.getElementById('root-btn');
 
     let isPortalRendered = false;
+    let currentPath = '';
 
     function clearMessages() {
       loginError.style.display = 'none';
@@ -325,6 +387,7 @@
 
     function showLoginView(infoMessage = '') {
       isPortalRendered = false;
+      currentPath = '';
       portalCard.style.display = 'none';
       signupCard.style.display = 'none';
       loginCard.style.display = 'block';
@@ -337,6 +400,7 @@
 
     function showSignupView(infoMessage = '') {
       isPortalRendered = false;
+      currentPath = '';
       portalCard.style.display = 'none';
       loginCard.style.display = 'none';
       signupCard.style.display = 'block';
@@ -352,6 +416,19 @@
       portalError.style.display = 'block';
     }
 
+    function updatePathBar(folderPath) {
+      currentPathLabel.innerText = folderPath ? `/${folderPath}/` : '/';
+      navActions.style.display = folderPath ? 'flex' : 'none';
+    }
+
+    function encodeRepoPath(folderPath) {
+      return folderPath
+        .split('/')
+        .filter(Boolean)
+        .map((segment) => encodeURIComponent(segment))
+        .join('/');
+    }
+
     goSignupBtn.addEventListener('click', () => {
       if (loginEmailInput.value.trim() && !signupEmailInput.value.trim()) {
         signupEmailInput.value = loginEmailInput.value.trim();
@@ -364,6 +441,17 @@
         loginEmailInput.value = signupEmailInput.value.trim();
       }
       showLoginView();
+    });
+
+    upBtn.addEventListener('click', async () => {
+      if (!currentPath) return;
+      const parts = currentPath.split('/').filter(Boolean);
+      parts.pop();
+      await loadDirectoryContents(parts.join('/'));
+    });
+
+    rootBtn.addEventListener('click', async () => {
+      await loadDirectoryContents('');
     });
 
     async function checkSupabaseSessionTimeout(session) {
@@ -421,14 +509,20 @@
 
       if (!isPortalRendered) {
         isPortalRendered = true;
-        await loadRootContents();
+        await loadDirectoryContents(currentPath);
       }
     }
 
-    async function loadRootContents() {
+    async function loadDirectoryContents(folderPath = '') {
+      currentPath = folderPath;
+      updatePathBar(folderPath);
       portalError.style.display = 'none';
-      repoList.innerHTML = '<li class="item-row">Loading directories...</li>';
-      const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/`;
+      repoList.innerHTML = '<li class="item-row">Loading contents...</li>';
+
+      const encodedPath = encodeRepoPath(folderPath);
+      const apiUrl = encodedPath
+        ? `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${encodedPath}`
+        : `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/`;
 
       try {
         const response = await fetch(apiUrl, {
@@ -447,7 +541,9 @@
 
         const filteredItems = items.filter((item) => {
           const lowerName = (item.name || '').toLowerCase();
-          return !HIDDEN_FILES.has(lowerName) && !lowerName.startsWith('.git');
+          if (lowerName.startsWith('.git')) return false;
+          if (!folderPath && HIDDEN_FILES.has(lowerName)) return false;
+          return true;
         });
 
         filteredItems.sort((a, b) => {
@@ -458,8 +554,7 @@
         repoList.innerHTML = '';
 
         if (filteredItems.length === 0) {
-          repoList.innerHTML =
-            '<li class="item-row">No directories or extra files found in repository root (only index.html / README.md / hidden files).</li>';
+          repoList.innerHTML = '<li class="item-row">This directory is empty.</li>';
           return;
         }
 
@@ -467,29 +562,46 @@
           const li = document.createElement('li');
           li.className = 'item-row';
 
-          const link = document.createElement('a');
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+
           const badge = document.createElement('span');
           badge.className = 'badge' + (item.type === 'dir' ? ' dir' : '');
 
           if (item.type === 'dir') {
-            link.innerText = item.name + '/';
-            link.href = `${ROOT_URL}${encodeURIComponent(item.path)}/`;
+            const dirBtn = document.createElement('button');
+            dirBtn.type = 'button';
+            dirBtn.className = 'dir-link';
+            dirBtn.innerText = item.name + '/';
+            dirBtn.addEventListener('click', () => loadDirectoryContents(item.path));
+
+            const openPageLink = document.createElement('a');
+            openPageLink.className = 'open-page-link';
+            openPageLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}/`;
+            openPageLink.innerText = 'Open Page';
+
             badge.innerText = 'Directory';
+            actions.appendChild(openPageLink);
+            actions.appendChild(badge);
+            li.appendChild(dirBtn);
           } else {
-            link.innerText = item.name;
-            link.href = item.html_url;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
+            const fileLink = document.createElement('a');
+            fileLink.innerText = item.name;
+            fileLink.href = item.html_url;
+            fileLink.target = '_blank';
+            fileLink.rel = 'noopener noreferrer';
+
             badge.innerText = 'File';
+            actions.appendChild(badge);
+            li.appendChild(fileLink);
           }
 
-          li.appendChild(link);
-          li.appendChild(badge);
+          li.appendChild(actions);
           repoList.appendChild(li);
         }
       } catch (err) {
         repoList.innerHTML = '';
-        showPortalError('Failed to load repository contents: ' + err.message);
+        showPortalError('Failed to load directory contents: ' + err.message);
       }
     }
 
