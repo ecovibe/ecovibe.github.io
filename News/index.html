@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>News — Eco Gain Group (EGG)</title>
+  <title>Maps — Eco Gain Group (EGG)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f9; color: #111827; }
+  </style>
 </head>
 <body>
   <div id="app-content" style="display:none;">
-    <!-- Directory content goes here -->
+    <!-- Your subfolder's real page content goes here -->
   </div>
 
   <script src="../egg-header.js"></script>
@@ -17,51 +20,47 @@
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzaGFybHVsaGxvd2FwYWlqbHFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzAzMTksImV4cCI6MjA5OTk0NjMxOX0.eyQafolkNY4N8CU5MgYfhhUUPKw9JB_b3saRczp7JIY';
     const ROOT_URL = 'https://ecovibe.github.io/';
 
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
-      }
-    });
-
-    function syncMenuUser(session) {
-      if (!session || !session.user) {
-        window.__EGG_USER__ = null;
-        if (window.EGG_SET_USER) window.EGG_SET_USER('', '');
-        return;
-      }
-      const username = session.user.user_metadata && session.user.user_metadata.username;
-      const email = session.user.email || '';
-      window.__EGG_USER__ = { username: username || '', email };
-      if (window.EGG_SET_USER) window.EGG_SET_USER(username || '', email);
-    }
+    const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        })
+      : null;
 
     function redirectToRoot() {
-      syncMenuUser(null);
+      if (window.eggSetUser) window.eggSetUser('', '');
       window.location.replace(ROOT_URL);
     }
 
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_OUT' || !session) {
-        redirectToRoot();
-      } else {
-        syncMenuUser(session);
+    async function syncMenuUser(session) {
+      if (!supabaseClient || !session || !session.user) return;
+      const user = session.user;
+      const email = user.email || '';
+      let fullName = (user.user_metadata && user.user_metadata.full_name) || '';
+      if (!fullName) {
+        try {
+          const { data } = await supabaseClient.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
+          if (data && data.full_name) fullName = data.full_name;
+        } catch (_) {}
       }
-    });
+      if (window.eggSetUser) window.eggSetUser(fullName, email);
+    }
+
+    if (supabaseClient) {
+      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'SIGNED_OUT' || !session) { redirectToRoot(); return; }
+        await syncMenuUser(session);
+      });
+    }
 
     window.addEventListener('DOMContentLoaded', async () => {
-      const { data, error } = await supabaseClient.auth.getSession();
-      if (error || !data || !data.session) {
-        redirectToRoot();
-        return;
-      }
-
-      syncMenuUser(data.session);
-      const appContent = document.getElementById('app-content');
-      if (appContent) {
-        appContent.style.display = 'block';
-      }
+      if (!supabaseClient) { redirectToRoot(); return; }
+      try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error || !data || !data.session) { redirectToRoot(); return; }
+        await syncMenuUser(data.session);
+        const appContent = document.getElementById('app-content');
+        if (appContent) appContent.style.display = 'block';
+      } catch (_) { redirectToRoot(); }
     });
   </script>
 </body>
