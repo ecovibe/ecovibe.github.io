@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Eco Gain Group (EGG)</title>
+  <title>News — Eco Gain Group (EGG)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -25,13 +25,28 @@
       }
     });
 
+    function syncMenuUser(session) {
+      if (!session || !session.user) {
+        window.__EGG_USER__ = null;
+        if (window.EGG_SET_USER) window.EGG_SET_USER('', '');
+        return;
+      }
+      const username = session.user.user_metadata && session.user.user_metadata.username;
+      const email = session.user.email || '';
+      window.__EGG_USER__ = { username: username || '', email };
+      if (window.EGG_SET_USER) window.EGG_SET_USER(username || '', email);
+    }
+
     function redirectToRoot() {
+      syncMenuUser(null);
       window.location.replace(ROOT_URL);
     }
 
     supabaseClient.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT' || !session) {
         redirectToRoot();
+      } else {
+        syncMenuUser(session);
       }
     });
 
@@ -42,6 +57,7 @@
         return;
       }
 
+      syncMenuUser(data.session);
       const appContent = document.getElementById('app-content');
       if (appContent) {
         appContent.style.display = 'block';

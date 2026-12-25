@@ -75,6 +75,16 @@
       border: 1px solid #374151;
     }
     .menu-drawer.open { display: block; }
+    .menu-user {
+      display: none;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      background: #111827;
+      border: 1px solid #374151;
+    }
+    .menu-user-name { font-weight: bold; font-size: 0.92rem; color: #ffffff; }
+    .menu-user-email { font-size: 0.8rem; color: #9ca3af; margin-top: 2px; word-break: break-word; }
     .menu-list {
       list-style: none;
       padding: 0;
@@ -159,10 +169,7 @@
       border-radius: 4px;
       margin-bottom: 6px;
     }
-    .hero-title {
-      margin: 0 0 8px 0;
-      font-size: 1.15rem;
-    }
+    .hero-title { margin: 0 0 8px 0; font-size: 1.15rem; }
     .hero-actions {
       display: flex;
       justify-content: space-between;
@@ -180,11 +187,7 @@
       border-radius: 6px;
     }
     .hero-link:hover { background: #004494; }
-    .slide-dots {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
+    .slide-dots { display: flex; gap: 6px; align-items: center; }
     .slide-dot {
       width: 9px;
       height: 9px;
@@ -209,18 +212,8 @@
       font-size: 0.88rem;
       color: #374151;
     }
-    .ad-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      color: #6b7280;
-      font-weight: bold;
-    }
-    .ad-link {
-      color: #0056b3;
-      font-weight: bold;
-      text-decoration: none;
-      flex-shrink: 0;
-    }
+    .ad-label { font-size: 0.7rem; text-transform: uppercase; color: #6b7280; font-weight: bold; }
+    .ad-link { color: #0056b3; font-weight: bold; text-decoration: none; flex-shrink: 0; }
 
     .card {
       background: white;
@@ -229,12 +222,7 @@
       box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     }
     .field { margin-bottom: 12px; }
-    label {
-      display: block;
-      font-size: 0.9rem;
-      margin-bottom: 4px;
-      color: #374151;
-    }
+    label { display: block; font-size: 0.9rem; margin-bottom: 4px; color: #374151; }
     input {
       width: 100%;
       padding: 10px;
@@ -242,31 +230,12 @@
       border-radius: 6px;
       font-size: 1rem;
     }
-    .hint {
-      font-size: 0.78rem;
-      color: #6b7280;
-      margin-top: 4px;
-    }
+    .hint { font-size: 0.78rem; color: #6b7280; margin-top: 4px; }
     .btn-row { margin-top: 14px; }
-    button {
-      padding: 10px 14px;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.95rem;
-      font-weight: bold;
-    }
-    .primary-btn {
-      background: #0056b3;
-      color: white;
-      width: 100%;
-    }
+    button { padding: 10px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; font-weight: bold; }
+    .primary-btn { background: #0056b3; color: white; width: 100%; }
     .primary-btn:hover { background: #004494; }
-    .secondary-btn {
-      background: #4b5563;
-      color: white;
-      width: 100%;
-    }
+    .secondary-btn { background: #4b5563; color: white; width: 100%; }
     .secondary-btn:hover { background: #374151; }
     .switch-row {
       margin-top: 16px;
@@ -286,12 +255,7 @@
       text-decoration: underline;
       cursor: pointer;
     }
-    .logout-btn {
-      background: #dc3545;
-      color: white;
-      padding: 8px 12px;
-      font-size: 0.88rem;
-    }
+    .logout-btn { background: #dc3545; color: white; padding: 8px 12px; font-size: 0.88rem; }
     .logout-btn:hover { background: #b02a37; }
     .top-bar {
       display: flex;
@@ -303,12 +267,7 @@
     }
     .user-meta { font-size: 0.92rem; color: #111827; }
     .user-sub { font-size: 0.8rem; color: #6b7280; }
-    .nav-bar {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .nav-bar { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
     .back-link {
       background: none;
       border: none;
@@ -319,11 +278,7 @@
       cursor: pointer;
     }
     .back-link:hover { text-decoration: underline; }
-    .item-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-    }
+    .item-list { list-style: none; padding: 0; margin: 0; }
     .item-row {
       display: flex;
       justify-content: space-between;
@@ -347,39 +302,47 @@
       cursor: pointer;
       word-break: break-word;
     }
-    .item-name-btn:hover, .item-file-link:hover {
-      color: #0056b3;
-      text-decoration: underline;
+    .item-name-btn:hover, .item-file-link:hover { color: #0056b3; text-decoration: underline; }
+    .visit-link { color: #4b5563; text-decoration: none; font-size: 0.82rem; font-weight: 600; flex-shrink: 0; }
+    .visit-link:hover { color: #111827; text-decoration: underline; }
+    .msg-box { padding: 10px 12px; border-radius: 6px; margin-top: 12px; font-size: 0.9rem; display: none; word-break: break-word; }
+    .msg-error { background: #ffdddd; color: #9e0008; border-left: 4px solid #d8000c; }
+    .msg-info { background: #e0f2fe; color: #075985; border-left: 4px solid #0284c7; }
+
+    .site-footer {
+      background: #111827;
+      color: #d1d5db;
+      padding: 18px 16px;
+      margin-top: 32px;
+      font-size: 0.86rem;
     }
-    .visit-link {
-      color: #4b5563;
-      text-decoration: none;
-      font-size: 0.82rem;
-      font-weight: 600;
-      flex-shrink: 0;
+    .footer-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
     }
-    .visit-link:hover {
-      color: #111827;
-      text-decoration: underline;
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .footer-links a { color: #f3f4f6; text-decoration: none; font-weight: bold; }
+    .footer-links a:hover { text-decoration: underline; color: #93c5fd; }
+    .net-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: bold;
+      background: #1f2937;
+      border: 1px solid #374151;
     }
-    .msg-box {
-      padding: 10px 12px;
-      border-radius: 6px;
-      margin-top: 12px;
-      font-size: 0.9rem;
-      display: none;
-      word-break: break-word;
-    }
-    .msg-error {
-      background: #ffdddd;
-      color: #9e0008;
-      border-left: 4px solid #d8000c;
-    }
-    .msg-info {
-      background: #e0f2fe;
-      color: #075985;
-      border-left: 4px solid #0284c7;
-    }
+    .net-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .net-online .net-dot { background: #16a34a; }
+    .net-offline .net-dot { background: #dc3545; }
+    .footer-copy { font-size: 0.78rem; color: #9ca3af; }
   </style>
 </head>
 <body>
@@ -394,6 +357,10 @@
     </div>
 
     <nav class="menu-drawer" id="menu-drawer">
+      <div class="menu-user" id="menu-user">
+        <div class="menu-user-name" id="menu-username"></div>
+        <div class="menu-user-email" id="menu-email"></div>
+      </div>
       <ul class="menu-list" id="menu-pages">
         <li><a class="menu-link" href="https://ecovibe.github.io/">Home</a></li>
         <li><a class="menu-link" href="https://ecovibe.github.io/Maps/">Maps</a></li>
@@ -401,9 +368,7 @@
         <li><a class="menu-link" href="https://ecovibe.github.io/Entertainment/">Entertainment</a></li>
         <li><a class="menu-link" href="https://ecovibe.github.io/Fashion/">Fashion</a></li>
         <li><a class="menu-link" href="https://ecovibe.github.io/News/">News</a></li>
-        <li>
-          <a class="blog-btn" href="https://wizzco.blogspot.com" target="_blank" rel="noopener">Blog</a>
-        </li>
+        <li><a class="blog-btn" href="https://wizzco.blogspot.com" target="_blank" rel="noopener">Blog</a></li>
       </ul>
       <div class="menu-contacts">
         <strong>Contacts:</strong>
@@ -437,13 +402,13 @@
     <div class="card" id="login-card" style="display: none;">
       <h2>Sign In</h2>
       <p style="color:#4b5563;font-size:0.9rem;margin-top:0;">
-        Enter your email and password to access the portal.
+        Enter your username or email and password to access the portal.
       </p>
 
       <form id="login-form">
         <div class="field">
-          <label for="login-email">Email</label>
-          <input id="login-email" type="email" autocomplete="email" required />
+          <label for="login-identifier">Username or Email</label>
+          <input id="login-identifier" type="text" autocomplete="username" required />
         </div>
         <div class="field">
           <label for="login-password">Password</label>
@@ -517,6 +482,30 @@
 
   </main>
 
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-links">
+        <a href="https://ecovibe.github.io/">Home</a>
+        <a href="https://ecovibe.github.io/Maps/">Maps</a>
+        <a href="https://ecovibe.github.io/Market/">Market</a>
+        <a href="https://ecovibe.github.io/Entertainment/">Entertainment</a>
+        <a href="https://ecovibe.github.io/Fashion/">Fashion</a>
+        <a href="https://ecovibe.github.io/News/">News</a>
+        <a href="https://wizzco.blogspot.com" target="_blank" rel="noopener">Blog</a>
+      </div>
+      <div>
+        Contacts: <a href="mailto:ecogainrep@gmail.com" style="color:#93c5fd;text-decoration:none;">ecogainrep@gmail.com</a>
+      </div>
+      <div class="net-status" id="net-status">
+        <span class="net-dot"></span>
+        <span id="net-label">Checking...</span>
+      </div>
+      <div class="footer-copy">
+        &copy; 2026 Eco Gain Group (EGG). All rights reserved.
+      </div>
+    </div>
+  </footer>
+
   <script>
     const SUPABASE_URL = 'https://isharlulhlowapaijlqq.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzaGFybHVsaGxvd2FwYWlqbHFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzAzMTksImV4cCI6MjA5OTk0NjMxOX0.eyQafolkNY4N8CU5MgYfhhUUPKw9JB_b3saRczp7JIY';
@@ -564,11 +553,40 @@
       }
     ];
 
+    function updateFooterNetwork() {
+      const badge = document.getElementById('net-status');
+      const label = document.getElementById('net-label');
+      if (!badge || !label) return;
+      const online = navigator.onLine;
+      badge.classList.toggle('net-online', online);
+      badge.classList.toggle('net-offline', !online);
+      label.innerText = online ? 'Online' : 'Offline';
+    }
+    updateFooterNetwork();
+    window.addEventListener('online', updateFooterNetwork);
+    window.addEventListener('offline', updateFooterNetwork);
+
     const menuToggle = document.getElementById('menu-toggle');
     const menuDrawer = document.getElementById('menu-drawer');
+    const menuUser = document.getElementById('menu-user');
+    const menuUsername = document.getElementById('menu-username');
+    const menuEmail = document.getElementById('menu-email');
+
     menuToggle.addEventListener('click', () => {
       menuDrawer.classList.toggle('open');
     });
+
+    function setMenuUser(username, email) {
+      if (!username && !email) {
+        menuUser.style.display = 'none';
+        menuUsername.innerText = '';
+        menuEmail.innerText = '';
+        return;
+      }
+      menuUsername.innerText = username ? `@${username}` : email;
+      menuEmail.innerText = email || '';
+      menuUser.style.display = 'block';
+    }
 
     const heroSlider = document.getElementById('hero-slider');
     const heroVideo = document.getElementById('hero-video');
@@ -628,7 +646,7 @@
     const loginForm = document.getElementById('login-form');
     const signupForm = document.getElementById('signup-form');
 
-    const loginEmailInput = document.getElementById('login-email');
+    const loginIdentifierInput = document.getElementById('login-identifier');
     const loginPasswordInput = document.getElementById('login-password');
     const loginBtn = document.getElementById('login-btn');
     const loginError = document.getElementById('login-error');
@@ -678,6 +696,7 @@
     function showLoginView(infoMessage = '') {
       isPortalRendered = false;
       currentPath = '';
+      setMenuUser('', '');
       portalCard.style.display = 'none';
       signupCard.style.display = 'none';
       loginCard.style.display = 'block';
@@ -688,6 +707,7 @@
     function showSignupView(infoMessage = '') {
       isPortalRendered = false;
       currentPath = '';
+      setMenuUser('', '');
       portalCard.style.display = 'none';
       loginCard.style.display = 'none';
       signupCard.style.display = 'block';
@@ -709,15 +729,15 @@
     }
 
     goSignupBtn.addEventListener('click', () => {
-      if (loginEmailInput.value.trim() && !signupEmailInput.value.trim()) {
-        signupEmailInput.value = loginEmailInput.value.trim();
-      }
+      const val = loginIdentifierInput.value.trim();
+      if (val.includes('@') && !signupEmailInput.value.trim()) signupEmailInput.value = val;
+      else if (val && !signupUsernameInput.value.trim()) signupUsernameInput.value = val;
       showSignupView();
     });
 
     goLoginBtn.addEventListener('click', () => {
-      if (signupEmailInput.value.trim() && !loginEmailInput.value.trim()) {
-        loginEmailInput.value = signupEmailInput.value.trim();
+      if (signupEmailInput.value.trim() && !loginIdentifierInput.value.trim()) {
+        loginIdentifierInput.value = signupEmailInput.value.trim();
       }
       showLoginView();
     });
@@ -733,6 +753,44 @@
       await loadDirectoryContents('');
     });
 
+    async function syncProfileRow(session) {
+      if (!session || !session.user) return;
+      const username = session.user.user_metadata && session.user.user_metadata.username;
+      const email = session.user.email || '';
+      if (!email) return;
+
+      await supabaseClient
+        .from('profiles')
+        .upsert(
+          { id: session.user.id, username: username || null, email },
+          { onConflict: 'id' }
+        )
+        .catch(() => {});
+    }
+
+    async function resolveEmailForLogin(identifier) {
+      if (identifier.includes('@')) return identifier;
+
+      const cleanUsername = identifier.replace(/^@/, '').trim().toLowerCase();
+      if (!/^[a-z0-9_]{3,20}$/.test(cleanUsername)) {
+        throw new Error('Enter a valid email or username (3–20 letters, numbers, or underscores).');
+      }
+
+      const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('email')
+        .ilike('username', cleanUsername)
+        .maybeSingle();
+
+      if (error) {
+        throw new Error('Username lookup failed. Run the profiles SQL in Supabase or sign in with email.');
+      }
+      if (!data || !data.email) {
+        throw new Error('No account found for that username. Try signing in with your email.');
+      }
+      return data.email;
+    }
+
     async function renderPortal(session) {
       if (!session) return;
       loginCard.style.display = 'none';
@@ -740,8 +798,11 @@
       portalCard.style.display = 'block';
 
       const metaUsername = session.user.user_metadata && session.user.user_metadata.username;
-      userDisplay.innerText = metaUsername ? `@${metaUsername}` : session.user.email;
-      userEmail.innerText = metaUsername ? session.user.email : '';
+      const email = session.user.email || '';
+      userDisplay.innerText = metaUsername ? `@${metaUsername}` : email;
+      userEmail.innerText = metaUsername ? email : '';
+      setMenuUser(metaUsername || '', email);
+      await syncProfileRow(session);
 
       if (!isPortalRendered) {
         isPortalRendered = true;
@@ -789,19 +850,14 @@
         ? `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${encodedPath}`
         : `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/`;
 
-      const response = await fetch(apiUrl, {
-        headers: { Accept: 'application/vnd.github+json' }
-      });
-
+      const response = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } });
       if (!response.ok) {
         const body = await response.json().catch(() => ({}));
         throw new Error(body.message || `HTTP ${response.status}`);
       }
 
       const items = await response.json();
-      if (!Array.isArray(items)) {
-        throw new Error('Unexpected response from GitHub API.');
-      }
+      if (!Array.isArray(items)) throw new Error('Unexpected response from GitHub API.');
 
       return items
         .filter((item) => {
@@ -831,7 +887,6 @@
         });
 
         repoList.innerHTML = '';
-
         if (items.length === 0) {
           repoList.innerHTML = '<li class="item-row">Nothing inside this folder yet.</li>';
           return;
@@ -860,7 +915,6 @@
             fileLink.className = 'item-file-link';
             fileLink.innerText = item.name;
             fileLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}`;
-
             li.appendChild(fileLink);
           }
 
@@ -877,8 +931,17 @@
       showMessage('login', '', '');
       loginBtn.disabled = true;
 
-      const email = loginEmailInput.value.trim();
+      const identifier = loginIdentifierInput.value.trim();
       const password = loginPasswordInput.value;
+
+      let email;
+      try {
+        email = await resolveEmailForLogin(identifier);
+      } catch (lookupErr) {
+        loginBtn.disabled = false;
+        showMessage('login', 'error', lookupErr.message);
+        return;
+      }
 
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       loginBtn.disabled = false;
@@ -894,11 +957,11 @@
       e.preventDefault();
       showMessage('signup', '', '');
 
-      const username = signupUsernameInput.value.trim();
+      const username = signupUsernameInput.value.trim().toLowerCase();
       const email = signupEmailInput.value.trim();
       const password = signupPasswordInput.value;
 
-      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
+      if (!/^[a-z0-9_]{3,20}$/.test(username)) {
         showMessage('signup', 'error', 'Username must be 3–20 characters using only letters, numbers, or underscores.');
         return;
       }
