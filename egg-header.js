@@ -1,5 +1,4 @@
 (function () {
-  // Add favicon if missing
   if (!document.querySelector('link[rel="icon"]')) {
     const icon = document.createElement('link');
     icon.rel = 'icon';
@@ -41,6 +40,8 @@
         <li><a class="egg-link" href="https://ecovibe.github.io/">Home</a></li>
         <li><a class="egg-link" href="https://ecovibe.github.io/Maps/">Maps</a></li>
         <li><a class="egg-link" href="https://ecovibe.github.io/Market/">Market</a></li>
+        <li><a class="egg-link" href="https://ecovibe.github.io/Entertainment/">Entertainment</a></li>
+        <li><a class="egg-link" href="https://ecovibe.github.io/Fashion/">Fashion</a></li>
         <li><a class="egg-link" href="https://ecovibe.github.io/News/">News</a></li>
         <li><a class="egg-blog" href="https://wizzco.blogspot.com" target="_blank" rel="noopener">Blog</a></li>
       </ul>

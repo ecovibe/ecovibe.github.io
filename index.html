@@ -15,7 +15,6 @@
       color: #111827;
     }
 
-    /* Top Brand & Menu Header */
     .site-header {
       background: #111827;
       color: #ffffff;
@@ -66,7 +65,6 @@
       cursor: pointer;
     }
     .menu-toggle:hover { background: #374151; }
-
     .menu-drawer {
       display: none;
       max-width: 720px;
@@ -106,7 +104,6 @@
       font-size: 0.92rem;
     }
     .blog-btn:hover { background: #15803d; }
-
     .menu-contacts {
       margin-top: 10px;
       padding-top: 10px;
@@ -116,14 +113,12 @@
     }
     .menu-contacts a { color: #93c5fd; text-decoration: none; }
 
-    /* Main Container */
     .container {
       max-width: 600px;
       margin: 24px auto 40px auto;
       padding: 0 16px;
     }
 
-    /* 5-Second Latest Post Slider Hero */
     .hero-slider {
       position: relative;
       border-radius: 10px;
@@ -201,7 +196,6 @@
     }
     .slide-dot.active { background: #ffffff; }
 
-    /* Ad Banner */
     .ad-box {
       background: #ffffff;
       border: 1px dashed #9ca3af;
@@ -228,7 +222,6 @@
       flex-shrink: 0;
     }
 
-    /* Cards & Forms */
     .card {
       background: white;
       padding: 24px;
@@ -391,7 +384,6 @@
 </head>
 <body>
 
-  <!-- Global Top Header -->
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="https://ecovibe.github.io/">
@@ -402,10 +394,12 @@
     </div>
 
     <nav class="menu-drawer" id="menu-drawer">
-      <ul class="menu-list">
+      <ul class="menu-list" id="menu-pages">
         <li><a class="menu-link" href="https://ecovibe.github.io/">Home</a></li>
         <li><a class="menu-link" href="https://ecovibe.github.io/Maps/">Maps</a></li>
         <li><a class="menu-link" href="https://ecovibe.github.io/Market/">Market</a></li>
+        <li><a class="menu-link" href="https://ecovibe.github.io/Entertainment/">Entertainment</a></li>
+        <li><a class="menu-link" href="https://ecovibe.github.io/Fashion/">Fashion</a></li>
         <li><a class="menu-link" href="https://ecovibe.github.io/News/">News</a></li>
         <li>
           <a class="blog-btn" href="https://wizzco.blogspot.com" target="_blank" rel="noopener">Blog</a>
@@ -420,29 +414,26 @@
 
   <main class="container">
 
-    <!-- 5-Second Latest Post Slider (Background Image / Video + Link to Post) -->
     <section class="hero-slider" id="hero-slider">
       <video class="hero-video" id="hero-video" muted loop playsinline></video>
       <div class="hero-overlay">
         <span class="hero-tag" id="hero-tag">Latest</span>
         <h3 class="hero-title" id="hero-title">Eco Gain Group (EGG)</h3>
         <div class="hero-actions">
-          <a class="hero-link" id="hero-link" href="https://ecovibe.github.io/News/">Open Post</a>
+          <a class="hero-link" id="hero-link" href="https://ecovibe.github.io/Maps/">Open Post</a>
           <div class="slide-dots" id="slide-dots"></div>
         </div>
       </div>
     </section>
 
-    <!-- Ad Slot -->
     <section class="ad-box" aria-label="Advertisement">
       <div>
         <div class="ad-label">Ad</div>
-        <div>Advertise with Eco Gain Group (EGG) — reach visitors across Maps, Market &amp; News.</div>
+        <div>Advertise with Eco Gain Group (EGG) — reach visitors across Maps, Market, Entertainment, Fashion &amp; News.</div>
       </div>
       <a class="ad-link" href="mailto:ecogainrep@gmail.com">Contact</a>
     </section>
 
-    <!-- Sign In View -->
     <div class="card" id="login-card" style="display: none;">
       <h2>Sign In</h2>
       <p style="color:#4b5563;font-size:0.9rem;margin-top:0;">
@@ -472,7 +463,6 @@
       </div>
     </div>
 
-    <!-- Sign Up View -->
     <div class="card" id="signup-card" style="display: none;">
       <h2>Create Account</h2>
       <p style="color:#4b5563;font-size:0.9rem;margin-top:0;">
@@ -507,7 +497,6 @@
       </div>
     </div>
 
-    <!-- Authenticated Portal View -->
     <div class="card" id="portal-card" style="display: none;">
       <div class="top-bar">
         <div class="user-meta">
@@ -534,9 +523,8 @@
     const ROOT_URL = 'https://ecovibe.github.io/';
     const GITHUB_OWNER = 'ecovibe';
     const GITHUB_REPO = 'ecovibe.github.io';
-    const HIDDEN_FILES = new Set(['readme.md', 'index.html', '.nojekyll', 'directories.json']);
+    const HIDDEN_FILES = new Set(['readme.md', 'index.html', '.nojekyll', 'directories.json', 'egg-header.js']);
 
-    // 5-second slide interval (5,000 ms)
     const FIVE_SECONDS_MS = 5 * 1000;
     const LATEST_SLIDES = [
       {
@@ -544,13 +532,27 @@
         title: 'Latest from Maps',
         link: 'https://ecovibe.github.io/Maps/',
         image: 'https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1200&q=80',
-        video: '' // Optional: add an .mp4 URL here
+        video: ''
       },
       {
         directory: 'Market',
         title: 'Latest from Market',
         link: 'https://ecovibe.github.io/Market/',
         image: 'https://images.unsplash.com/photo-1488459716781-31db52582fe9?auto=format&fit=crop&w=1200&q=80',
+        video: ''
+      },
+      {
+        directory: 'Entertainment',
+        title: 'Latest from Entertainment',
+        link: 'https://ecovibe.github.io/Entertainment/',
+        image: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80',
+        video: ''
+      },
+      {
+        directory: 'Fashion',
+        title: 'Latest from Fashion',
+        link: 'https://ecovibe.github.io/Fashion/',
+        image: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=80',
         video: ''
       },
       {
@@ -562,14 +564,12 @@
       }
     ];
 
-    // Menu Toggle
     const menuToggle = document.getElementById('menu-toggle');
     const menuDrawer = document.getElementById('menu-drawer');
     menuToggle.addEventListener('click', () => {
       menuDrawer.classList.toggle('open');
     });
 
-    // 5-Second Slider
     const heroSlider = document.getElementById('hero-slider');
     const heroVideo = document.getElementById('hero-video');
     const heroTag = document.getElementById('hero-tag');
@@ -579,7 +579,7 @@
     let slideIndex = 0;
 
     function renderSlide(index) {
-      slideIndex = index % LATEST_SLIDES.length;
+      slideIndex = ((index % LATEST_SLIDES.length) + LATEST_SLIDES.length) % LATEST_SLIDES.length;
       const slide = LATEST_SLIDES[slideIndex];
 
       heroTag.innerText = slide.directory;
@@ -613,7 +613,6 @@
     renderSlide(0);
     setInterval(() => renderSlide(slideIndex + 1), FIVE_SECONDS_MS);
 
-    // Supabase Auth & Portal
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
         persistSession: true,
@@ -833,5 +832,128 @@
 
         repoList.innerHTML = '';
 
-        if (items.length
+        if (items.length === 0) {
+          repoList.innerHTML = '<li class="item-row">Nothing inside this folder yet.</li>';
+          return;
+        }
+
+        for (const item of items) {
+          const li = document.createElement('li');
+          li.className = 'item-row';
+
+          if (item.type === 'dir') {
+            const nameBtn = document.createElement('button');
+            nameBtn.type = 'button';
+            nameBtn.className = 'item-name-btn';
+            nameBtn.innerText = item.name + '/';
+            nameBtn.addEventListener('click', () => loadDirectoryContents(item.path));
+
+            const visitLink = document.createElement('a');
+            visitLink.className = 'visit-link';
+            visitLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}/`;
+            visitLink.innerText = 'Open →';
+
+            li.appendChild(nameBtn);
+            li.appendChild(visitLink);
+          } else {
+            const fileLink = document.createElement('a');
+            fileLink.className = 'item-file-link';
+            fileLink.innerText = item.name;
+            fileLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}`;
+
+            li.appendChild(fileLink);
+          }
+
+          repoList.appendChild(li);
+        }
+      } catch (err) {
+        repoList.innerHTML = '';
+        showPortalError('Could not load folder contents: ' + err.message);
+      }
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showMessage('login', '', '');
+      loginBtn.disabled = true;
+
+      const email = loginEmailInput.value.trim();
+      const password = loginPasswordInput.value;
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      loginBtn.disabled = false;
+
+      if (error) {
+        showMessage('login', 'error', error.message);
+        return;
+      }
+      if (data && data.session) await renderPortal(data.session);
+    });
+
+    signupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showMessage('signup', '', '');
+
+      const username = signupUsernameInput.value.trim();
+      const email = signupEmailInput.value.trim();
+      const password = signupPasswordInput.value;
+
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
+        showMessage('signup', 'error', 'Username must be 3–20 characters using only letters, numbers, or underscores.');
+        return;
+      }
+      if (!email || password.length < 6) {
+        showMessage('signup', 'error', 'Enter a valid email and a password of at least 6 characters.');
+        return;
+      }
+
+      signupBtn.disabled = true;
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: ROOT_URL,
+          data: { username }
+        }
+      });
+      signupBtn.disabled = false;
+
+      if (error) {
+        showMessage('signup', 'error', error.message);
+        return;
+      }
+      if (data && data.session) {
+        await renderPortal(data.session);
+      } else {
+        showMessage('signup', 'info', `Account created for @${username}! Check your inbox and click the verification link to complete sign-in.`);
+      }
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+      await supabaseClient.auth.signOut();
+      showLoginView('You have signed out.');
+    });
+
+    supabaseClient.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_OUT') {
+        showLoginView();
+      } else if (event === 'SIGNED_IN' && session) {
+        if (window.location.hash || window.location.search.includes('code=')) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        await renderPortal(session);
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error || !data || !data.session) {
+        showLoginView();
+        return;
+      }
+      await renderPortal(data.session);
+    });
+  </script>
+</body>
+</html>
 
