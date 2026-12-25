@@ -123,7 +123,7 @@
       padding: 0 16px;
     }
 
-    /* 5-Minute Latest Post Slider Hero */
+    /* 5-Second Latest Post Slider Hero */
     .hero-slider {
       position: relative;
       border-radius: 10px;
@@ -145,6 +145,7 @@
       height: 100%;
       object-fit: cover;
       display: none;
+      cursor: pointer;
     }
     .hero-overlay {
       position: relative;
@@ -401,7 +402,7 @@
     </div>
 
     <nav class="menu-drawer" id="menu-drawer">
-      <ul class="menu-list" id="menu-pages">
+      <ul class="menu-list">
         <li><a class="menu-link" href="https://ecovibe.github.io/">Home</a></li>
         <li><a class="menu-link" href="https://ecovibe.github.io/Maps/">Maps</a></li>
         <li><a class="menu-link" href="https://ecovibe.github.io/Market/">Market</a></li>
@@ -419,7 +420,7 @@
 
   <main class="container">
 
-    <!-- 5-Minute Latest Post Slider (Background Image / Video + Link to Post) -->
+    <!-- 5-Second Latest Post Slider (Background Image / Video + Link to Post) -->
     <section class="hero-slider" id="hero-slider">
       <video class="hero-video" id="hero-video" muted loop playsinline></video>
       <div class="hero-overlay">
@@ -533,17 +534,17 @@
     const ROOT_URL = 'https://ecovibe.github.io/';
     const GITHUB_OWNER = 'ecovibe';
     const GITHUB_REPO = 'ecovibe.github.io';
-    const HIDDEN_FILES = new Set(['readme.md', 'index.html', '.nojekyll', 'directories.json', 'egg-header.js']);
+    const HIDDEN_FILES = new Set(['readme.md', 'index.html', '.nojekyll', 'directories.json']);
 
-    // 5-minute slide interval (300,000 ms) — update image/video URLs and post links as you publish
-    const FIVE_MINUTES_MS = 5 * 60 * 1000;
+    // 5-second slide interval (5,000 ms)
+    const FIVE_SECONDS_MS = 5 * 1000;
     const LATEST_SLIDES = [
       {
         directory: 'Maps',
         title: 'Latest from Maps',
         link: 'https://ecovibe.github.io/Maps/',
         image: 'https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1200&q=80',
-        video: '' // Optional: add an .mp4 URL here to show video with the post link attached
+        video: '' // Optional: add an .mp4 URL here
       },
       {
         directory: 'Market',
@@ -568,7 +569,7 @@
       menuDrawer.classList.toggle('open');
     });
 
-    // Slider Logic
+    // 5-Second Slider
     const heroSlider = document.getElementById('hero-slider');
     const heroVideo = document.getElementById('hero-video');
     const heroTag = document.getElementById('hero-tag');
@@ -589,7 +590,6 @@
         heroVideo.src = slide.video;
         heroVideo.style.display = 'block';
         heroVideo.onclick = () => { window.location.href = slide.link; };
-        heroVideo.style.cursor = 'pointer';
         heroVideo.play().catch(() => {});
         heroSlider.style.backgroundImage = 'none';
       } else {
@@ -611,7 +611,7 @@
     }
 
     renderSlide(0);
-    setInterval(() => renderSlide(slideIndex + 1), FIVE_MINUTES_MS);
+    setInterval(() => renderSlide(slideIndex + 1), FIVE_SECONDS_MS);
 
     // Supabase Auth & Portal
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -833,128 +833,5 @@
 
         repoList.innerHTML = '';
 
-        if (items.length === 0) {
-          repoList.innerHTML = '<li class="item-row">Nothing inside this folder yet.</li>';
-          return;
-        }
-
-        for (const item of items) {
-          const li = document.createElement('li');
-          li.className = 'item-row';
-
-          if (item.type === 'dir') {
-            const nameBtn = document.createElement('button');
-            nameBtn.type = 'button';
-            nameBtn.className = 'item-name-btn';
-            nameBtn.innerText = item.name + '/';
-            nameBtn.addEventListener('click', () => loadDirectoryContents(item.path));
-
-            const visitLink = document.createElement('a');
-            visitLink.className = 'visit-link';
-            visitLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}/`;
-            visitLink.innerText = 'Open →';
-
-            li.appendChild(nameBtn);
-            li.appendChild(visitLink);
-          } else {
-            const fileLink = document.createElement('a');
-            fileLink.className = 'item-file-link';
-            fileLink.innerText = item.name;
-            fileLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}`;
-
-            li.appendChild(fileLink);
-          }
-
-          repoList.appendChild(li);
-        }
-      } catch (err) {
-        repoList.innerHTML = '';
-        showPortalError('Could not load folder contents: ' + err.message);
-      }
-    }
-
-    loginForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      showMessage('login', '', '');
-      loginBtn.disabled = true;
-
-      const email = loginEmailInput.value.trim();
-      const password = loginPasswordInput.value;
-
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      loginBtn.disabled = false;
-
-      if (error) {
-        showMessage('login', 'error', error.message);
-        return;
-      }
-      if (data && data.session) await renderPortal(data.session);
-    });
-
-    signupForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      showMessage('signup', '', '');
-
-      const username = signupUsernameInput.value.trim();
-      const email = signupEmailInput.value.trim();
-      const password = signupPasswordInput.value;
-
-      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
-        showMessage('signup', 'error', 'Username must be 3–20 characters using only letters, numbers, or underscores.');
-        return;
-      }
-      if (!email || password.length < 6) {
-        showMessage('signup', 'error', 'Enter a valid email and a password of at least 6 characters.');
-        return;
-      }
-
-      signupBtn.disabled = true;
-      const { data, error } = await supabaseClient.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: ROOT_URL,
-          data: { username }
-        }
-      });
-      signupBtn.disabled = false;
-
-      if (error) {
-        showMessage('signup', 'error', error.message);
-        return;
-      }
-      if (data && data.session) {
-        await renderPortal(data.session);
-      } else {
-        showMessage('signup', 'info', `Account created for @${username}! Check your inbox and click the verification link to complete sign-in.`);
-      }
-    });
-
-    logoutBtn.addEventListener('click', async () => {
-      await supabaseClient.auth.signOut();
-      showLoginView('You have signed out.');
-    });
-
-    supabaseClient.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'SIGNED_OUT') {
-        showLoginView();
-      } else if (event === 'SIGNED_IN' && session) {
-        if (window.location.hash || window.location.search.includes('code=')) {
-          window.history.replaceState({}, document.title, window.location.pathname);
-        }
-        await renderPortal(session);
-      }
-    });
-
-    window.addEventListener('DOMContentLoaded', async () => {
-      const { data, error } = await supabaseClient.auth.getSession();
-      if (error || !data || !data.session) {
-        showLoginView();
-        return;
-      }
-      await renderPortal(data.session);
-    });
-  </script>
-</body>
-</html>
+        if (items.length
 
