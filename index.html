@@ -143,7 +143,7 @@
     const ROOT_URL = 'https://ecovibe.github.io/';
     const GITHUB_OWNER = 'ecovibe';
     const GITHUB_REPO = 'ecovibe.github.io';
-    const HIDDEN_FILES = new Set(['readme.md', 'index.html', '.nojekyll', 'directories.json', 'egg-header.js']);
+    const HIDDEN_FILES = new Set(['readme.md', 'index.html', '.nojekyll', 'directories.json', 'egg-header.js', 'subdir-index.html']);
 
     const FIVE_SECONDS_MS = 5 * 1000;
     const LATEST_SLIDES = [
@@ -161,6 +161,10 @@
     const heroLink = document.getElementById('hero-link');
     const slideDots = document.getElementById('slide-dots');
     let slideIndex = 0;
+
+    function encodeRepoPath(folderPath) {
+      return folderPath.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+    }
 
     function renderSlide(index) {
       slideIndex = ((index % LATEST_SLIDES.length) + LATEST_SLIDES.length) % LATEST_SLIDES.length;
@@ -193,6 +197,57 @@
         slideDots.appendChild(dot);
       });
     }
+
+    const MEDIA_EXT_RE = /\.(jpe?g|png|webp|gif|mp4|webm|mov)$/i;
+    const VIDEO_EXT_RE = /\.(mp4|webm|mov)$/i;
+
+    function buildSlideFromEntry(directory, title, link, entry, fallbackSlide) {
+      if (!entry || !entry.name) return fallbackSlide;
+      const safePath = entry.path || `${directory}/${encodeURIComponent(entry.name)}`;
+      const mediaUrl = entry.download_url || `${ROOT_URL}${encodeRepoPath(safePath)}`;
+      const isVideo = VIDEO_EXT_RE.test(entry.name);
+      return {
+        directory,
+        title: `${title}: ${entry.name}`,
+        link: entry.post_url || link,
+        image: isVideo ? fallbackSlide.image : mediaUrl,
+        video: isVideo ? mediaUrl : ''
+      };
+    }
+
+    async function fetchLatestDirectoryMedia(slide) {
+      try {
+        const manifest = await tryLoadManifest();
+        if (manifest && Array.isArray(manifest[slide.directory])) {
+          const mediaEntries = manifest[slide.directory].filter(
+            (item) => item && item.type !== 'dir' && MEDIA_EXT_RE.test(item.name || '')
+          );
+          if (mediaEntries.length) {
+            return buildSlideFromEntry(slide.directory, slide.title, slide.link, mediaEntries[mediaEntries.length - 1], slide);
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${encodeURIComponent(slide.directory)}/`;
+        const res = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } });
+        if (!res.ok) return slide;
+        const items = await res.json();
+        if (!Array.isArray(items)) return slide;
+        const mediaItems = items.filter((item) => item && item.type === 'file' && MEDIA_EXT_RE.test(item.name || ''));
+        if (!mediaItems.length) return slide;
+        return buildSlideFromEntry(slide.directory, slide.title, slide.link, mediaItems[mediaItems.length - 1], slide);
+      } catch (_) {
+        return slide;
+      }
+    }
+
+    async function refreshSlidesFromUploads() {
+      const updated = await Promise.all(LATEST_SLIDES.map(fetchLatestDirectoryMedia));
+      updated.forEach((item, i) => { LATEST_SLIDES[i] = item; });
+      renderSlide(slideIndex);
+    }
+
     renderSlide(0);
     setInterval(() => renderSlide(slideIndex + 1), FIVE_SECONDS_MS);
 
@@ -256,9 +311,6 @@
       if (infoMessage) showMessage('signup', 'info', infoMessage); else clearMessages();
     }
     function showPortalError(text) { portalError.innerText = text; portalError.style.display = 'block'; }
-    function encodeRepoPath(folderPath) {
-      return folderPath.split('/').filter(Boolean).map(encodeURIComponent).join('/');
-    }
 
     goSignupBtn.addEventListener('click', () => {
       const val = loginEmailInput.value.trim();
@@ -407,6 +459,9 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      refreshSlidesFromUploads();
+      setInterval(refreshSlidesFromUploads, 60 * 1000);
+
       if (!supabaseClient) { showLoginView('Sign-in service failed to load. Check your connection and refresh.'); return; }
       try {
         const { data, error } = await supabaseClient.auth.getSession();

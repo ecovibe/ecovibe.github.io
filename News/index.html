@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Maps — Eco Gain Group (EGG)</title>
+  <title>Eco Gain Group (EGG)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f9; color: #111827; }
@@ -19,6 +19,9 @@
     const SUPABASE_URL = 'https://isharlulhlowapaijlqq.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzaGFybHVsaGxvd2FwYWlqbHFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzAzMTksImV4cCI6MjA5OTk0NjMxOX0.eyQafolkNY4N8CU5MgYfhhUUPKw9JB_b3saRczp7JIY';
     const ROOT_URL = 'https://ecovibe.github.io/';
+
+    const dirName = decodeURIComponent(window.location.pathname.split('/').filter(Boolean).pop() || '');
+    if (dirName) document.title = `${dirName} — Eco Gain Group (EGG)`;
 
     const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
