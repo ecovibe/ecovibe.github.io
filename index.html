@@ -773,7 +773,7 @@
 
       const cleanUsername = identifier.replace(/^@/, '').trim().toLowerCase();
       if (!/^[a-z0-9_]{3,20}$/.test(cleanUsername)) {
-        throw new Error('Enter a valid email or username (3–20 letters, numbers, or underscores).');
+        throw new Error('Invalid username or email. Please check your details and try again.');
       }
 
       const { data, error } = await supabaseClient
@@ -782,11 +782,8 @@
         .ilike('username', cleanUsername)
         .maybeSingle();
 
-      if (error) {
-        throw new Error('Username lookup failed. Run the profiles SQL in Supabase or sign in with email.');
-      }
-      if (!data || !data.email) {
-        throw new Error('No account found for that username. Try signing in with your email.');
+      if (error || !data || !data.email) {
+        throw new Error('Invalid username or password.');
       }
       return data.email;
     }
@@ -947,7 +944,7 @@
       loginBtn.disabled = false;
 
       if (error) {
-        showMessage('login', 'error', error.message);
+        showMessage('login', 'error', 'Invalid username, email, or password.');
         return;
       }
       if (data && data.session) await renderPortal(data.session);
