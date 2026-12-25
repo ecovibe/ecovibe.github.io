@@ -1,0 +1,95 @@
+<script>
+  const SUPABASE_URL = 'https://isharlulhlowapaijlqq.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzaGFybHVsaGxvd2FwYWlqbHFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzAzMTksImV4cCI6MjA5OTk0NjMxOX0.eyQafolkNY4N8CU5MgYfhhUUPKw9JB_b3saRczp7JIY';
+  const ROOT_URL = 'https://ecovibe.github.io/';
+
+  const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+  const SESSION_ACTIVITY_KEY = 'sb_session_last_activity';
+
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  });
+
+  function redirectToRoot() {
+    window.location.replace(ROOT_URL);
+  }
+
+  async function checkSupabaseSessionTimeout(session) {
+    if (!session) {
+      redirectToRoot();
+      return false;
+    }
+
+    const now = Date.now();
+    const saved = JSON.parse(localStorage.getItem(SESSION_ACTIVITY_KEY) || 'null');
+
+    if (
+      saved &&
+      saved.userId === session.user.id &&
+      now - saved.lastActive > SIX_HOURS_MS
+    ) {
+      localStorage.removeItem(SESSION_ACTIVITY_KEY);
+      await supabaseClient.auth.signOut();
+      redirectToRoot();
+      return false;
+    }
+
+    localStorage.setItem(
+      SESSION_ACTIVITY_KEY,
+      JSON.stringify({ userId: session.user.id, lastActive: now })
+    );
+    return true;
+  }
+
+  let lastPing = 0;
+  function touchSupabaseSession() {
+    const now = Date.now();
+    if (now - lastPing < 30000) return;
+    lastPing = now;
+
+    const saved = JSON.parse(localStorage.getItem(SESSION_ACTIVITY_KEY) || 'null');
+    if (saved && saved.userId) {
+      saved.lastActive = now;
+      localStorage.setItem(SESSION_ACTIVITY_KEY, JSON.stringify(saved));
+    }
+  }
+
+  ['click', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach((evt) => {
+    window.addEventListener(evt, touchSupabaseSession, { passive: true });
+  });
+
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT' || !session) {
+      localStorage.removeItem(SESSION_ACTIVITY_KEY);
+      redirectToRoot();
+    }
+  });
+
+  // Periodic idle check every 60 seconds
+  setInterval(async () => {
+    const { data } = await supabaseClient.auth.getSession();
+    await checkSupabaseSessionTimeout(data && data.session ? data.session : null);
+  }, 60 * 1000);
+
+  // Initial load check
+  window.addEventListener('DOMContentLoaded', async () => {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error || !data || !data.session) {
+      redirectToRoot();
+      return;
+    }
+
+    const isValid = await checkSupabaseSessionTimeout(data.session);
+    if (!isValid) return;
+
+    // Reveal protected subfolder content once session is verified
+    const appContent = document.getElementById('app-content');
+    if (appContent) {
+      appContent.style.display = 'block';
+    }
+  });
+</script>
