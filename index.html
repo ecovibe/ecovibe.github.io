@@ -141,6 +141,7 @@
     const SUPABASE_URL = 'https://isharlulhlowapaijlqq.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzaGFybHVsaGxvd2FwYWlqbHFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzAzMTksImV4cCI6MjA5OTk0NjMxOX0.eyQafolkNY4N8CU5MgYfhhUUPKw9JB_b3saRczp7JIY';
     const ROOT_URL = 'https://ecovibe.github.io/';
+    const DEFAULT_DIRS = ['Maps', 'Market', 'Entertainment', 'Fashion', 'News'];
 
     const FIVE_SECONDS_MS = 5 * 1000;
     const LATEST_SLIDES = [
@@ -295,7 +296,6 @@
       portalCard.style.display = 'none'; loginCard.style.display = 'none'; signupCard.style.display = 'block';
       if (infoMessage) showMessage('signup', 'info', infoMessage); else clearMessages();
     }
-    function showPortalError(text) { portalError.innerText = text; portalError.style.display = 'block'; }
 
     goSignupBtn.addEventListener('click', () => {
       const val = loginEmailInput.value.trim();
@@ -364,7 +364,10 @@
     async function fetchFolderItems(folderPath) {
       const manifest = await tryLoadManifest(false);
       if (!manifest || typeof manifest !== 'object') {
-        throw new Error('Folder list is not published yet. Please try again shortly.');
+        if (!folderPath) {
+          return DEFAULT_DIRS.map((name) => ({ name, path: name, type: 'dir' }));
+        }
+        return [];
       }
       const list = Array.isArray(manifest[folderPath]) ? manifest[folderPath] : [];
       return list.map((entry) => ({
@@ -379,25 +382,26 @@
       navControls.style.display = folderPath ? 'flex' : 'none';
       portalError.style.display = 'none';
       repoList.innerHTML = '<li class="item-row">Loading...</li>';
-      try {
-        const rawItems = await fetchFolderItems(folderPath);
-        const items = [...rawItems].sort((a, b) => a.type === b.type ? a.name.localeCompare(b.name) : (a.type === 'dir' ? -1 : 1));
-        repoList.innerHTML = '';
-        if (!items.length) { repoList.innerHTML = '<li class="item-row">Nothing inside this folder yet.</li>'; return; }
-        for (const item of items) {
-          const li = document.createElement('li'); li.className = 'item-row';
-          if (item.type === 'dir') {
-            const nameBtn = document.createElement('button'); nameBtn.type = 'button'; nameBtn.className = 'item-name-btn'; nameBtn.innerText = item.name + '/';
-            nameBtn.addEventListener('click', () => loadDirectoryContents(item.path));
-            const visitLink = document.createElement('a'); visitLink.className = 'visit-link'; visitLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}/`; visitLink.innerText = 'Open →';
-            li.appendChild(nameBtn); li.appendChild(visitLink);
-          } else {
-            const fileLink = document.createElement('a'); fileLink.className = 'item-file-link'; fileLink.innerText = item.name; fileLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}`;
-            li.appendChild(fileLink);
-          }
-          repoList.appendChild(li);
+      const rawItems = await fetchFolderItems(folderPath);
+      const items = [...rawItems].sort((a, b) => a.type === b.type ? a.name.localeCompare(b.name) : (a.type === 'dir' ? -1 : 1));
+      repoList.innerHTML = '';
+      if (!items.length) {
+        repoList.innerHTML = `<li class="item-row"><a class="item-file-link" href="${ROOT_URL}${encodeRepoPath(folderPath)}/">Open ${folderPath || 'Home'}/ →</a></li>`;
+        return;
+      }
+      for (const item of items) {
+        const li = document.createElement('li'); li.className = 'item-row';
+        if (item.type === 'dir') {
+          const nameBtn = document.createElement('button'); nameBtn.type = 'button'; nameBtn.className = 'item-name-btn'; nameBtn.innerText = item.name + '/';
+          nameBtn.addEventListener('click', () => loadDirectoryContents(item.path));
+          const visitLink = document.createElement('a'); visitLink.className = 'visit-link'; visitLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}/`; visitLink.innerText = 'Open →';
+          li.appendChild(nameBtn); li.appendChild(visitLink);
+        } else {
+          const fileLink = document.createElement('a'); fileLink.className = 'item-file-link'; fileLink.innerText = item.name; fileLink.href = `${ROOT_URL}${encodeRepoPath(item.path)}`;
+          li.appendChild(fileLink);
         }
-      } catch (err) { repoList.innerHTML = ''; showPortalError('Could not load folder contents: ' + err.message); }
+        repoList.appendChild(li);
+      }
     }
 
     loginForm.addEventListener('submit', async (e) => {
