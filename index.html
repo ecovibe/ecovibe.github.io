@@ -141,9 +141,6 @@
     const SUPABASE_URL = 'https://isharlulhlowapaijlqq.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzaGFybHVsaGxvd2FwYWlqbHFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzAzMTksImV4cCI6MjA5OTk0NjMxOX0.eyQafolkNY4N8CU5MgYfhhUUPKw9JB_b3saRczp7JIY';
     const ROOT_URL = 'https://ecovibe.github.io/';
-    const GITHUB_OWNER = 'ecovibe';
-    const GITHUB_REPO = 'ecovibe.github.io';
-    const HIDDEN_FILES = new Set(['readme.md', 'index.html', '.nojekyll', 'directories.json', 'egg-header.js', 'subdir-index.html']);
 
     const FIVE_SECONDS_MS = 5 * 1000;
     const LATEST_SLIDES = [
@@ -217,7 +214,7 @@
 
     async function fetchLatestDirectoryMedia(slide) {
       try {
-        const manifest = await tryLoadManifest();
+        const manifest = await tryLoadManifest(true);
         if (manifest && Array.isArray(manifest[slide.directory])) {
           const mediaEntries = manifest[slide.directory].filter(
             (item) => item && item.type !== 'dir' && MEDIA_EXT_RE.test(item.name || '')
@@ -227,19 +224,7 @@
           }
         }
       } catch (_) {}
-
-      try {
-        const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${encodeURIComponent(slide.directory)}/`;
-        const res = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } });
-        if (!res.ok) return slide;
-        const items = await res.json();
-        if (!Array.isArray(items)) return slide;
-        const mediaItems = items.filter((item) => item && item.type === 'file' && MEDIA_EXT_RE.test(item.name || ''));
-        if (!mediaItems.length) return slide;
-        return buildSlideFromEntry(slide.directory, slide.title, slide.link, mediaItems[mediaItems.length - 1], slide);
-      } catch (_) {
-        return slide;
-      }
+      return slide;
     }
 
     async function refreshSlidesFromUploads() {
@@ -285,7 +270,7 @@
     let isPortalRendered = false;
     let currentPath = '';
     let directoryManifestCache = null;
-    let useManifest = null;
+    let lastManifestFetch = 0;
 
     function clearMessages() {
       loginError.style.display = 'none'; loginInfo.style.display = 'none';
@@ -358,36 +343,35 @@
       if (!isPortalRendered) { isPortalRendered = true; await loadDirectoryContents(currentPath); }
     }
 
-    async function tryLoadManifest() {
-      if (useManifest === false) return null;
-      if (directoryManifestCache) return directoryManifestCache;
+    async function tryLoadManifest(forceRefresh = false) {
+      const now = Date.now();
+      if (!forceRefresh && directoryManifestCache && (now - lastManifestFetch) < 55 * 1000) {
+        return directoryManifestCache;
+      }
       try {
-        const res = await fetch('./directories.json', { cache: 'no-store' });
-        if (!res.ok) { useManifest = false; return null; }
+        const res = await fetch(`./directories.json?v=${now}`, { cache: 'no-store' });
+        if (!res.ok) return directoryManifestCache;
         const json = await res.json();
-        if (!json || typeof json !== 'object') { useManifest = false; return null; }
-        directoryManifestCache = json; useManifest = true; return directoryManifestCache;
-      } catch (_) { useManifest = false; return null; }
+        if (!json || typeof json !== 'object') return directoryManifestCache;
+        directoryManifestCache = json;
+        lastManifestFetch = now;
+        return directoryManifestCache;
+      } catch (_) {
+        return directoryManifestCache;
+      }
     }
 
     async function fetchFolderItems(folderPath) {
-      const manifest = await tryLoadManifest();
-      if (manifest) {
-        const list = Array.isArray(manifest[folderPath]) ? manifest[folderPath] : [];
-        return list.map((entry) => ({ name: entry.name, path: entry.path || (folderPath ? `${folderPath}/${entry.name}` : entry.name), type: entry.type === 'dir' ? 'dir' : 'file' }));
+      const manifest = await tryLoadManifest(false);
+      if (!manifest || typeof manifest !== 'object') {
+        throw new Error('Folder list is not published yet. Please try again shortly.');
       }
-      const encodedPath = encodeRepoPath(folderPath);
-      const apiUrl = encodedPath ? `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${encodedPath}` : `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/`;
-      const response = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } });
-      if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.message || `HTTP ${response.status}`); }
-      const items = await response.json();
-      if (!Array.isArray(items)) throw new Error('Unexpected response from GitHub API.');
-      return items.filter((item) => {
-        const lowerName = (item.name || '').toLowerCase();
-        if (lowerName.startsWith('.git')) return false;
-        if (!folderPath && HIDDEN_FILES.has(lowerName)) return false;
-        return true;
-      }).map((item) => ({ name: item.name, path: item.path, type: item.type === 'dir' ? 'dir' : 'file' }));
+      const list = Array.isArray(manifest[folderPath]) ? manifest[folderPath] : [];
+      return list.map((entry) => ({
+        name: entry.name,
+        path: entry.path || (folderPath ? `${folderPath}/${entry.name}` : entry.name),
+        type: entry.type === 'dir' ? 'dir' : 'file'
+      }));
     }
 
     async function loadDirectoryContents(folderPath = '') {
