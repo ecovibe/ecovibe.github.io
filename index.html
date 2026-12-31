@@ -68,6 +68,8 @@
     .pill-btn.green { background: #16a34a; }
     .pill-btn.wa { background: #15803d; }
     .pill-btn.call { background: #0f766e; }
+    .pill-btn.danger { background: #dc3545; }
+    .pill-btn.danger:hover { background: #b02a37; }
     .comments-box { margin-top: 14px; padding-top: 12px; border-top: 1px solid #e5e7eb; }
     .comment-item { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; font-size: 0.9rem; }
     .reply-item { margin-left: 18px; margin-top: 6px; background: #f3f4f6; border-left: 3px solid #9ca3af; }
@@ -179,6 +181,7 @@
     const SUPABASE_URL = 'https://isharlulhlowapaijlqq.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzaGFybHVsaGxvd2FwYWlqbHFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzAzMTksImV4cCI6MjA5OTk0NjMxOX0.eyQafolkNY4N8CU5MgYfhhUUPKw9JB_b3saRczp7JIY';
     const ROOT_URL = 'https://ecovibe.github.io/';
+    const ADMIN_EMAIL = 'ecogainrep@gmail.com';
     const DEFAULT_DIRS = ['Maps', 'Market', 'Entertainment', 'Fashion', 'News'];
     const CANONICAL_DIRS = { maps: 'Maps', market: 'Market', entertainment: 'Entertainment', fashion: 'Fashion', news: 'News' };
     const FIVE_SECONDS_MS = 5 * 1000;
@@ -208,6 +211,15 @@
     function canonicalDir(raw) { const cleaned = String(raw || '').trim().replace(/^\/+|\/+$/g, ''); return CANONICAL_DIRS[cleaned.toLowerCase()] || cleaned || 'News'; }
     function encodeRepoPath(folderPath) { return String(folderPath || '').split('/').map((s) => s.trim()).filter(Boolean).map((seg, i) => i === 0 ? encodeURIComponent(canonicalDir(seg)) : encodeURIComponent(seg)).join('/'); }
     function cleanDigits(phone) { return String(phone || '').replace(/[^\d]/g, ''); }
+    function isAdminUser(user) { return Boolean(user && user.email && String(user.email).trim().toLowerCase() === ADMIN_EMAIL.toLowerCase()); }
+
+    async function deletePostRecord(post, onDone) {
+      if (!supabaseClient || !post || !isAdminUser(currentSessionUser)) return;
+      if (!confirm(`Delete "${post.title || 'this post'}"? This cannot be undone.`)) return;
+      const { error } = await supabaseClient.from('posts').delete().eq('id', post.id);
+      if (error) { alert('Could not delete this post right now.'); return; }
+      if (typeof onDone === 'function') await onDone();
+    }
 
     function renderSlide(index) {
       if (!LATEST_SLIDES.length) return;
@@ -341,6 +353,19 @@
           if (post.whatsapp_number) { const wa = cleanDigits(post.whatsapp_number); if (wa) contacts.push(`<a class="pill-btn wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`); }
           card.innerHTML = `<h3 style="margin:0 0 6px;">${escapeHtml(post.title)}</h3><div class="post-meta"><span class="dir-pill">${escapeHtml(dir)}</span>Posted by <strong>${escapeHtml(post.author_name || 'User')}</strong> · ${new Date(post.created_at).toLocaleString()}</div>${post.image_url ? `<img class="cover-img" src="${post.image_url}" alt="${escapeHtml(post.title)}" />` : ''}${post.description ? `<p class="post-desc">${escapeHtml(post.description)}</p>` : ''}${uploadedImgs.length ? `<div class="gallery-grid">${uploadedImgs.join('')}</div>` : ''}${f1.fileHtml}${f2.fileHtml}<div class="action-row"><a class="pill-btn" href="${ROOT_URL}${encodeURIComponent(dir)}/">Open ${escapeHtml(dir)} →</a>${contacts.join('')}</div><div class="comments-box"><strong style="font-size:0.9rem;">Comments</strong><div class="comment-thread" style="margin-top:8px;"></div><form class="comment-form"><input type="text" placeholder="Write a comment..." required /><button type="submit">Post</button></form></div>`;
           feed.appendChild(card);
+
+          if (isAdminUser(currentSessionUser)) {
+            const actionRow = card.querySelector('.action-row');
+            if (actionRow) {
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'pill-btn danger';
+              delBtn.textContent = 'Delete Post';
+              delBtn.onclick = () => deletePostRecord(post, loadLiveSlidesAndHomeFeed);
+              actionRow.appendChild(delBtn);
+            }
+          }
+
           const threadEl = card.querySelector('.comment-thread'); const cForm = card.querySelector('.comment-form'); const cInput = cForm.querySelector('input');
           loadCommentsThread(post.id, threadEl);
           cForm.addEventListener('submit', async (e) => { e.preventDefault(); if (!currentSessionUser) { alert('Sign in above to post a comment.'); return; } const body = cInput.value.trim(); if (!body) return; cInput.disabled = true; const { error: cErr } = await supabaseClient.from('comments').insert({ post_id: post.id, author_id: currentSessionUser.id, author_name: currentDisplayName, body }); cInput.disabled = false; if (!cErr) { cInput.value = ''; loadCommentsThread(post.id, threadEl); } });

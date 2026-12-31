@@ -98,13 +98,7 @@
     const BUCKET = 'uploads';
     const ADMIN_EMAIL = 'ecogainrep@gmail.com';
     const COMING_SOON_DIRS = ['maps', 'market'];
-    const CANONICAL_DIRS = {
-      maps: 'Maps',
-      market: 'Market',
-      entertainment: 'Entertainment',
-      fashion: 'Fashion',
-      news: 'News'
-    };
+    const CANONICAL_DIRS = { maps: 'Maps', market: 'Market', entertainment: 'Entertainment', fashion: 'Fashion', news: 'News' };
     const IMG_EXT_RE = /\.(jpe?g|png|webp|gif|bmp)$/i;
     const VIDEO_EXT_RE = /\.(mp4|webm|mov)$/i;
     const AUDIO_EXT_RE = /\.(mp3|m4a|ogg|wav)$/i;
@@ -140,6 +134,18 @@
       return String(phone || '').replace(/[^\d]/g, '');
     }
 
+    function isAdminUser(user) {
+      return Boolean(user && user.email && String(user.email).trim().toLowerCase() === ADMIN_EMAIL.toLowerCase());
+    }
+
+    async function deletePostRecord(post, onDone) {
+      if (!supabaseClient || !post || !isAdminUser(currentUser)) return;
+      if (!confirm(`Delete "${post.title || 'this post'}"? This cannot be undone.`)) return;
+      const { error } = await supabaseClient.from('posts').delete().eq('id', post.id);
+      if (error) { alert('Could not delete this post right now.'); return; }
+      if (typeof onDone === 'function') await onDone();
+    }
+
     function splitAttachment(url, name) {
       if (!url) return { isImage: false, imgHtml: '', fileHtml: '' };
       const fname = name || 'file';
@@ -161,7 +167,7 @@
       if (!supabaseClient || !session || !session.user) return;
       currentUser = session.user;
       const email = currentUser.email || '';
-      isAdmin = email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      isAdmin = isAdminUser(currentUser);
       let fullName = (currentUser.user_metadata && currentUser.user_metadata.full_name) || '';
       if (!fullName) {
         try {
@@ -263,7 +269,7 @@
       const feed = document.getElementById('posts-feed');
       feed.innerHTML = '<div class="card">Loading posts...</div>';
 
-      const { data, error } = await supabaseClient.from('posts').select('*').eq('directory', dirName).order('created_at', { ascending: false });
+      const { data, error } = await supabaseClient.from('posts').select('*').ilike('directory', dirName).order('created_at', { ascending: false });
       if (error) { feed.innerHTML = '<div class="card">Could not load posts right now.</div>'; return; }
       if (!data || !data.length) { feed.innerHTML = `<div class="card">No posts in ${escapeHtml(dirName)} yet.</div>`; return; }
 
@@ -312,11 +318,24 @@
           const approveBtn = document.createElement('button');
           approveBtn.type = 'button'; approveBtn.className = 'btn btn-green btn-sm'; approveBtn.style.margin = '0'; approveBtn.textContent = 'Approve';
           approveBtn.onclick = async () => { await supabaseClient.from('posts').update({ status: 'approved' }).eq('id', post.id); loadPosts(); };
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button'; delBtn.className = 'btn btn-danger btn-sm'; delBtn.style.margin = '0'; delBtn.textContent = 'Delete';
-          delBtn.onclick = async () => { await supabaseClient.from('posts').delete().eq('id', post.id); loadPosts(); };
-          bar.append(approveBtn, delBtn);
+          bar.appendChild(approveBtn);
           card.prepend(bar);
+        }
+
+        if (isAdminUser(currentUser)) {
+          const actions = card.querySelector('.action-row') || (() => {
+            const row = document.createElement('div');
+            row.className = 'action-row';
+            card.insertBefore(row, card.querySelector('.comments-box'));
+            return row;
+          })();
+          const delPostBtn = document.createElement('button');
+          delPostBtn.type = 'button';
+          delPostBtn.className = 'btn btn-danger btn-sm';
+          delPostBtn.style.margin = '0';
+          delPostBtn.textContent = 'Delete Post';
+          delPostBtn.onclick = () => deletePostRecord(post, loadPosts);
+          actions.appendChild(delPostBtn);
         }
 
         feed.appendChild(card);
