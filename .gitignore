@@ -1,0 +1,26 @@
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Editor / nano / vim swap & backup files
+*.bak
+*.swp
+*.swo
+*~
+
+# OS & mobile artifacts
+.DS_Store
+Thumbs.db
+
+# Local scratch / logs / temp outputs
+*.log
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Optional local environment files (never commit secrets)
+.env
+.env.*
+
