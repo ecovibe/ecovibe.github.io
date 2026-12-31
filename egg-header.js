@@ -12,7 +12,9 @@
     .egg-header{background:#111827;color:#fff;padding:12px 16px;font-family:Arial,sans-serif;position:sticky;top:0;z-index:9999;}
     .egg-inner{max-width:720px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;}
     .egg-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:bold;font-size:1rem;}
-    .egg-badge{width:30px;height:30px;border-radius:7px;background:#16a34a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:bold;}
+    .egg-brand-text{display:flex;flex-direction:column;line-height:1.2;}
+    .egg-tagline{font-size:0.72rem;font-weight:normal;color:#9ca3af;margin-top:2px;}
+    .egg-badge{width:30px;height:30px;border-radius:7px;background:#16a34a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:bold;flex-shrink:0;}
     .egg-btn{background:#1f2937;color:#fff;border:1px solid #374151;border-radius:6px;padding:7px 12px;font-size:0.88rem;font-weight:bold;cursor:pointer;}
     .egg-drawer{display:none;max-width:720px;margin:10px auto 0;background:#1f2937;border:1px solid #374151;border-radius:8px;padding:12px;}
     .egg-drawer.open{display:block;}
@@ -50,7 +52,10 @@
       <div class="egg-inner">
         <a class="egg-brand" href="https://ecovibe.github.io/">
           <span class="egg-badge">EGG</span>
-          <span>Eco Gain Group (EGG)</span>
+          <span class="egg-brand-text">
+            <span>Eco Gain Group (EGG)</span>
+            <span class="egg-tagline">Pioneering for an eco-friendly lifestyle</span>
+          </span>
         </a>
         <button class="egg-btn" id="egg-menu-toggle" type="button">Menu</button>
       </div>

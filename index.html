@@ -9,6 +9,10 @@
     * { box-sizing: border-box; }
     body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f9; color: #111827; }
     .container { max-width: 680px; margin: 24px auto 40px auto; padding: 0 16px; }
+    .site-intro { text-align: center; margin-bottom: 16px; }
+    .site-intro h1 { margin: 0 0 4px; font-size: 1.35rem; color: #111827; }
+    .site-intro p { margin: 0; font-size: 0.95rem; color: #16a34a; font-weight: 600; }
+    .report-card { border-left: 4px solid #dc3545; }
     .hero-slider { position: relative; border-radius: 10px; overflow: hidden; min-height: 220px; margin-bottom: 18px; background-color: #1f2937; background-size: cover; background-position: center; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12); display: flex; flex-direction: column; justify-content: flex-end; }
     .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
     .hero-overlay { position: relative; z-index: 2; background: linear-gradient(transparent, rgba(0, 0, 0, 0.85)); color: #fff; padding: 26px 16px 14px 16px; }
@@ -86,6 +90,11 @@
   <script src="./egg-header.js"></script>
 
   <main class="container">
+    <div class="site-intro">
+      <h1>Eco Gain Group (EGG)</h1>
+      <p>Pioneering for an eco-friendly lifestyle</p>
+    </div>
+
     <section class="hero-slider" id="hero-slider">
       <video class="hero-video" id="hero-video" muted loop playsinline></video>
       <div class="hero-overlay">
@@ -96,6 +105,14 @@
           <div class="slide-dots" id="slide-dots"></div>
         </div>
       </div>
+    </section>
+
+    <section class="card report-card" aria-label="Report non-eco-friendly activities">
+      <h3 style="margin:0 0 6px;font-size:1.05rem;">Report Non-Eco-Friendly Activities</h3>
+      <p style="margin:0 0 12px;font-size:0.9rem;color:#4b5563;line-height:1.5;">
+        Spotted illegal dumping, pollution, or any activity harming the environment? Submit details, photos, or videos to help keep our community clean.
+      </p>
+      <a class="pill-btn danger" href="https://ecovibe.github.io/Entertainment/#composer-card">Report Activity &rarr;</a>
     </section>
 
     <section class="ad-box" aria-label="Advertisement">
@@ -351,7 +368,7 @@
           const contacts = [];
           if (post.phone_number) contacts.push(`<a class="pill-btn call" href="tel:${String(post.phone_number).replace(/[^\d+]/g, '')}">Call ${escapeHtml(post.phone_number)}</a>`);
           if (post.whatsapp_number) { const wa = cleanDigits(post.whatsapp_number); if (wa) contacts.push(`<a class="pill-btn wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`); }
-          card.innerHTML = `<h3 style="margin:0 0 6px;">${escapeHtml(post.title)}</h3><div class="post-meta"><span class="dir-pill">${escapeHtml(dir)}</span>Posted by <strong>${escapeHtml(post.author_name || 'User')}</strong> · ${new Date(post.created_at).toLocaleString()}</div>${post.image_url ? `<img class="cover-img" src="${post.image_url}" alt="${escapeHtml(post.title)}" />` : ''}${post.description ? `<p class="post-desc">${escapeHtml(post.description)}</p>` : ''}${uploadedImgs.length ? `<div class="gallery-grid">${uploadedImgs.join('')}</div>` : ''}${f1.fileHtml}${f2.fileHtml}<div class="action-row"><a class="pill-btn" href="${ROOT_URL}${encodeURIComponent(dir)}/">Open ${escapeHtml(dir)} →</a>${contacts.join('')}</div><div class="comments-box"><strong style="font-size:0.9rem;">Comments</strong><div class="comment-thread" style="margin-top:8px;"></div><form class="comment-form"><input type="text" placeholder="Write a comment..." required /><button type="submit">Post</button></form></div>`;
+          card.innerHTML = `<h3 style="margin:0 0 6px;">${escapeHtml(post.title)}</h3><div class="post-meta"><span class="dir-pill">${escapeHtml(dir)}</span>Posted by <strong>${escapeHtml(post.author_name || 'User')}</strong> · ${new Date(post.created_at).toLocaleString()}</div>${post.image_url ? `<img class="cover-img" src="${post.image_url}" alt="${escapeHtml(post.title)}" />` : ''}${post.description ? `<p class="post-desc">${escapeHtml(post.description)}</p>` : ''}${uploadedImgs.length ? `<div class="gallery-grid">${uploadedImgs.join('')}</div>` : ''}${f1.fileHtml}${f2.fileHtml}<div class="action-row"><a class="pill-btn" href="${ROOT_URL}${encodeURIComponent(dir)}/">Open ${escapeHtml(dir)} &rarr;</a>${contacts.join('')}</div><div class="comments-box"><strong style="font-size:0.9rem;">Comments</strong><div class="comment-thread" style="margin-top:8px;"></div><form class="comment-form"><input type="text" placeholder="Write a comment..." required /><button type="submit">Post</button></form></div>`;
           feed.appendChild(card);
 
           if (isAdminUser(currentSessionUser)) {
@@ -448,10 +465,10 @@
       const rawItems = await fetchFolderItems(folderPath);
       const items = [...rawItems].sort((a, b) => a.type === b.type ? a.name.localeCompare(b.name) : (a.type === 'dir' ? -1 : 1));
       repoList.innerHTML = '';
-      if (!items.length) { const safePath = encodeRepoPath(folderPath); repoList.innerHTML = `<li class="item-row"><a class="item-file-link" href="${ROOT_URL}${safePath ? safePath + '/' : ''}">Open ${escapeHtml(folderPath || 'Home')}/ →</a></li>`; return; }
+      if (!items.length) { const safePath = encodeRepoPath(folderPath); repoList.innerHTML = `<li class="item-row"><a class="item-file-link" href="${ROOT_URL}${safePath ? safePath + '/' : ''}">Open ${escapeHtml(folderPath || 'Home')}/ &rarr;</a></li>`; return; }
       for (const item of items) {
         const li = document.createElement('li'); li.className = 'item-row'; const encoded = encodeRepoPath(item.path);
-        if (item.type === 'dir') { const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'item-name-btn'; btn.innerText = item.name + '/'; btn.addEventListener('click', () => loadDirectoryContents(item.path)); const a = document.createElement('a'); a.className = 'visit-link'; a.href = `${ROOT_URL}${encoded}/`; a.innerText = 'Open →'; li.append(btn, a); }
+        if (item.type === 'dir') { const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'item-name-btn'; btn.innerText = item.name + '/'; btn.addEventListener('click', () => loadDirectoryContents(item.path)); const a = document.createElement('a'); a.className = 'visit-link'; a.href = `${ROOT_URL}${encoded}/`; a.innerText = 'Open \u2192'; li.append(btn, a); }
         else if (encoded) { const a = document.createElement('a'); a.className = 'item-file-link'; a.innerText = item.name; a.href = `${ROOT_URL}${encoded}`; li.appendChild(a); }
         repoList.appendChild(li);
       }
