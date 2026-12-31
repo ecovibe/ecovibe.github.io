@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coming Soon — Eco Gain Group (EGG)</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f9; color: #111827; }
+    .wrap { max-width: 680px; margin: 28px auto 48px; padding: 0 14px; }
+    .card { background: #fff; border-radius: 10px; padding: 32px 20px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); text-align: center; }
+    .badge { display: inline-block; background: #fef3c7; color: #92400e; font-size: 0.78rem; font-weight: bold; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    h1 { margin: 0 0 10px; font-size: 1.45rem; color: #111827; }
+    p { margin: 0 auto 20px; max-width: 460px; color: #4b5563; line-height: 1.55; }
+    .btn { display: inline-block; background: #0056b3; color: #fff; border: none; border-radius: 6px; padding: 10px 16px; font-size: 0.92rem; font-weight: bold; text-decoration: none; cursor: pointer; }
+    .btn:hover { background: #004494; }
+  </style>
+</head>
+<body>
+  <script src="../egg-header.js"></script>
+
+  <main class="wrap" id="app-content" style="display:none;">
+    <section class="card">
+      <span class="badge">Coming Soon</span>
+      <h1 id="section-heading">Coming Soon</h1>
+      <p id="section-desc">This section is currently coming soon. Uploads and listings are not open here yet.</p>
+      <a class="btn" href="https://ecovibe.github.io/">Back to Home</a>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://isharlulhlowapaijlqq.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzaGFybHVsaGxvd2FwYWlqbHFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzAzMTksImV4cCI6MjA5OTk0NjMxOX0.eyQafolkNY4N8CU5MgYfhhUUPKw9JB_b3saRczp7JIY';
+    const ROOT_URL = 'https://ecovibe.github.io/';
+    const CANONICAL_DIRS = {
+      maps: 'Maps',
+      market: 'Market',
+      entertainment: 'Entertainment',
+      fashion: 'Fashion',
+      news: 'News'
+    };
+
+    const rawDir = decodeURIComponent(window.location.pathname.split('/').filter(Boolean).pop() || 'Section');
+    const dirName = CANONICAL_DIRS[rawDir.toLowerCase()] || rawDir;
+
+    document.title = `${dirName} — Coming Soon | Eco Gain Group (EGG)`;
+    document.getElementById('section-heading').textContent = `${dirName} — Coming Soon`;
+    document.getElementById('section-desc').textContent = `${dirName} is currently coming soon. Uploads and listings are not open here yet.`;
+
+    const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        })
+      : null;
+
+    function redirectToRoot() {
+      if (window.eggSetUser) window.eggSetUser('', '');
+      window.location.replace(ROOT_URL);
+    }
+
+    async function syncMenuUser(session) {
+      if (!supabaseClient || !session || !session.user) return;
+      const user = session.user;
+      const email = user.email || '';
+      let fullName = (user.user_metadata && user.user_metadata.full_name) || '';
+      if (!fullName) {
+        try {
+          const { data } = await supabaseClient.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
+          if (data && data.full_name) fullName = data.full_name;
+        } catch (_) {}
+      }
+      if (window.eggSetUser) window.eggSetUser(fullName, email);
+    }
+
+    if (supabaseClient) {
+      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'SIGNED_OUT' || !session) {
+          redirectToRoot();
+          return;
+        }
+        await syncMenuUser(session);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (!supabaseClient) {
+        redirectToRoot();
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error || !data || !data.session) {
+          redirectToRoot();
+          return;
+        }
+        await syncMenuUser(data.session);
+        document.getElementById('app-content').style.display = 'block';
+      } catch (_) {
+        redirectToRoot();
+      }
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,15 @@
+{
+  "": [
+    { "name": "Entertainment", "path": "Entertainment", "type": "dir" },
+    { "name": "Fashion", "path": "Fashion", "type": "dir" },
+    { "name": "Maps", "path": "Maps", "type": "dir" },
+    { "name": "Market", "path": "Market", "type": "dir" },
+    { "name": "News", "path": "News", "type": "dir" }
+  ],
+  "Maps": [],
+  "Market": [],
+  "Entertainment": [],
+  "Fashion": [],
+  "News": []
+}
+
